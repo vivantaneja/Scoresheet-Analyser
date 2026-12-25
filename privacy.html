@@ -56,7 +56,7 @@
         <li><strong>Extracted match data.</strong> Text fields such as team names, player names and jersey numbers, fouls, scores, referees, competition name, date/time, place. Saved against your anonymous session (see &sect;4) for review and editing.</li>
         <li><strong>Anonymous session cookie.</strong> An httpOnly cookie (<code>sa_session</code>) containing a signed random identifier. It is used only to keep your data separate from other visitors&rsquo;. No name, email, or login.</li>
         <li><strong>Technical data.</strong> IP address and basic request metadata used for rate limits, abuse prevention, and short-term server logs.</li>
-        <li><strong>Browser local storage.</strong> This browser keeps the latest game for review and remembers your appearance setting. Sample edits stay in the current tab.</li>
+        <li><strong>Browser local storage.</strong> This browser keeps the latest game for review and remembers your appearance setting. When the session database is unavailable, games labelled as browser-only are saved locally. Photo analysis still sends an image to Groq. Sample edits stay in the current tab.</li>
       </ul>
       <p>I do not create accounts, ask for your email, run advertising, or sell data.</p>
 

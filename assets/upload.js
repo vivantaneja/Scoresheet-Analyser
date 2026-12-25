@@ -258,8 +258,22 @@
         return;
       }
       let url='/review.html';
-      try {localStorage.setItem('scoresheetAnalyser:lastExtract',JSON.stringify(result.data));}
-      catch {url+='?from=api';}
+      const browserOnly = result.persisted === false;
+      try {
+        const draft = browserOnly ? {...result.data, __browserOnly:true} : result.data;
+        localStorage.setItem('scoresheetAnalyser:lastExtract',JSON.stringify(draft));
+      } catch {
+        if(browserOnly) {
+          report('Neither the server nor this browser could save the game. Download a copy now.',true);
+          const link=document.createElement('a');
+          link.download='game-draft.json';
+          link.href=URL.createObjectURL(new Blob([JSON.stringify(result.data)],{type:'application/json'}));
+          link.textContent='Download game data';
+          status.append(' ',link);
+          return;
+        }
+        url+='?from=api';
+      }
       report('Opening game review…');
       location.assign(url);
     } catch {

@@ -71,11 +71,27 @@ test('Groq uploads preserve saved matches on failure and keep credentials privat
     const [http, payload] = await upload(variant);
     assert.equal(http, 200);
     assert.equal(payload.data.sheetVariant, variant);
+    assert.equal(payload.persisted, true);
     const { body, auth } = calls.at(-1);
     assert.equal(auth, 'Bearer new-test-value');
     assert.equal(body.model, 'qwen/qwen3.8-27b');
     assert.equal(body.reasoning_effort, 'none');
     assert.equal(body.response_format.type, 'json_object');
+  }
+  // Simulate a storage outage only inside the temporary test directory.
+  const store = path.join(tmp, '.user-data');
+  const backup = path.join(tmp, 'prior-data');
+  fs.renameSync(store, backup);
+  fs.writeFileSync(store, 'storage unavailable');
+  try {
+    const [http, draft] = await upload();
+    assert.equal(http, 200);
+    assert.equal(draft.persisted, false);
+    assert.equal(draft.data.teamAName, 'Demo home');
+    assert.equal((await localFetch(origin + '/api/data', {headers})).status, 503);
+  } finally {
+    fs.unlinkSync(store);
+    fs.renameSync(backup, store);
   }
   process.env.GROQ_MODEL = 'custom-vision-model';
   for (const [upstream, reason, expected, outcome] of [

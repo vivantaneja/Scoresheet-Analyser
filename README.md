@@ -4,6 +4,8 @@ Web app for uploading basketball scoresheet **images** (JPEG/PNG/GIF/WebP), extr
 
 [Open the sample game](https://scoresheet-analyser.vivantaneja.com/review.html?demo=1) to check rosters, edit player points and export a CSV without uploading a photo. Sample edits stay in the current browser tab.
 
+If the session database is unreachable, the editor offers a browser-only game and labels local saves. Export a CSV before clearing browser data or working on another game. The sample always stays separate.
+
 The upload page previews each photo before you send it. An accepted upload replaces the previous game for your session. Export any game you want to keep first.
 
 ## Requirements

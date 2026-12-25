@@ -108,6 +108,12 @@ let game;
 let edits = 0;
 let saved = 0;
 let saving = false;
+let browserOnly = false;
+function stayLocal() {
+  browserOnly = true;
+  $('review-note').textContent = 'This game stays in this browser. Export a CSV to keep a separate copy.';
+  save.querySelector('span').textContent = 'Save in browser';
+}
 let cumulative = false;
 
 function status(message, mode = '') {
@@ -471,7 +477,13 @@ async function load() {
   if (demo || params.get('from') !== 'api') {
     try {
       const cached = JSON.parse(useStorage().getItem(storageKey));
-      if (hasGame(cached)) record = cached;
+      if (cached && (hasGame(cached) || cached.__browserOnly)) {
+        record = cached;
+        if(!demo && cached.__browserOnly) {
+          stayLocal();
+          delete cached.__browserOnly;
+        }
+      }
     } catch {}
   }
   if (demo) {
@@ -483,7 +495,7 @@ async function load() {
     if (!response.ok) throw new Error('Load failed');
     record = await response.json();
   }
-  if (hasGame(record) || params.get('from') === 'api') return start(record);
+  if (browserOnly || hasGame(record) || params.get('from') === 'api') return start(record);
   const empty = $('empty-review');
   empty.querySelector('h2').textContent = 'No game to review yet';
   empty.querySelector('p').textContent = 'Upload a sheet to see your game here, enter scores by hand or explore a sample.';
@@ -508,16 +520,17 @@ save.onclick = async () => {
   const version = edits;
   status('Saving…');
   try {
-    if (!demo) {
+    if (!demo && !browserOnly) {
       const response = await fetch('/api/data', {
         method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:snapshot
       });
-      if (!response.ok || !(await response.json()).ok) throw new Error('Save failed');
+      if (response.status === 503) stayLocal();
+      else if (!response.ok || !(await response.json()).ok) throw new Error('Save failed');
     }
     try {
-      useStorage().setItem(storageKey, snapshot);
+      useStorage().setItem(storageKey, browserOnly ? JSON.stringify({...JSON.parse(snapshot),__browserOnly:true}) : snapshot);
     } catch {
-      if (demo) throw new Error('Tab storage unavailable');
+      if (demo || browserOnly) throw new Error('Browser storage unavailable');
       // The server accepted this snapshot. Do not show a stale browser copy on the next visit.
       try { localStorage.removeItem(storageKey); } catch {}
       saved = version;
@@ -525,7 +538,7 @@ save.onclick = async () => {
       return;
     }
     saved = version;
-    status(edits !== saved ? 'Unsaved changes' : demo ? 'Sample saved' : 'Saved', edits !== saved ? 'pending' : 'success');
+    status(edits !== saved ? 'Unsaved changes' : demo ? 'Sample saved' : browserOnly ? 'Saved in browser' : 'Saved', edits !== saved ? 'pending' : 'success');
   } catch {
     status(demo ? 'Tab storage unavailable. Export a CSV.' :
       'Save failed. Retry or export CSV.', 'error');
@@ -569,9 +582,11 @@ load().catch(() => {
   $('editor').hidden = true;
   const empty = $('empty-review');
   empty.hidden = false;
-  empty.querySelector('h2').textContent = 'Couldn’t open the game';
-  empty.querySelector('p').textContent = 'Refresh to try again. Your previous data has not been overwritten.';
+  empty.querySelector('h2').textContent = 'Server storage is unavailable';
+  empty.querySelector('p').textContent = 'Retry later to open a saved game, or start a new game in this browser only.';
+  $('review-note').textContent = 'Your previous server copy will stay unchanged.';
   empty.querySelector('div').hidden = false;
-  $('manual').hidden = true;
+  $('manual').textContent = 'Enter game in browser';
+  $('manual').onclick = () => { stayLocal(); start({}); };
   save.disabled = csv.disabled = true;
 });

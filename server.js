@@ -1279,7 +1279,7 @@ try {
   const rTok = process.env.UPSTASH_REDIS_REST_TOKEN && String(process.env.UPSTASH_REDIS_REST_TOKEN).trim();
   if (rUrl && rTok) {
     const { Redis } = require('@upstash/redis');
-    redis = new Redis({ url: rUrl, token: rTok });
+    redis = new Redis({ url: rUrl, token: rTok, retry: false, signal: () => AbortSignal.timeout(3200) });
   }
 } catch (e) {
   console.warn('Upstash Redis init failed:', e.message);
@@ -1600,8 +1600,8 @@ app.get('/api/data', apiReadLimiter, async (req, res) => {
     const merged = { ...DEFAULT_DATA, ...stored };
     res.json(merged);
   } catch (err) {
-    console.error('GET /api/data:', err);
-    res.status(500).json({
+    console.error('GET /api/data: storage unavailable');
+    res.status(503).json({
       error: 'Could not load your saved data. Please try again.',
       errorCode: 'LOAD_FAILED'
     });
@@ -1617,8 +1617,8 @@ app.put('/api/data', apiWriteLimiter, async (req, res) => {
     await saveUserData(req.userId, data);
     res.json({ ok: true });
   } catch (err) {
-    console.error('PUT /api/data:', err);
-    res.status(500).json({
+    console.error('PUT /api/data: storage unavailable');
+    res.status(503).json({
       error: 'Could not save your changes. Please try again.',
       errorCode: 'SAVE_FAILED'
     });
@@ -1667,6 +1667,7 @@ app.post(
 
     const originalName = req.file.originalname || '';
     let extracted = null;
+    let persisted = false;
     try {
       const fromBody = req.body && (req.body.sheetVariant || req.body.sheet_style);
       const trimmed = String(fromBody ?? '').trim();
@@ -1681,7 +1682,13 @@ app.post(
       }
       const sheetVariant = trimmed || envDefault;
       extracted = await extractWithGroq(filePath, originalName, req.file.mimetype, sheetVariant);
-      await saveUserData(req.userId, extracted);
+      // A failed session store must not discard a successful transcription.
+      try {
+        await saveUserData(req.userId, extracted);
+        persisted = true;
+      } catch {
+        console.warn('Game storage offline. Returning the draft to the requesting browser only.');
+      }
     } catch (extractErr) {
       unlinkUploadSilently(filePath);
       const errorCode = extractErr.errorCode || 'EXTRACTION_FAILED';
@@ -1702,6 +1709,7 @@ app.post(
       filename: originalName,
       path: req.file.filename,
       extracted: true,
+      persisted,
       data: extracted
     });
   } catch (err) {
