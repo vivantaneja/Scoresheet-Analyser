@@ -20,9 +20,9 @@
 .review h3{font-size:.925rem;margin-block:24px 12px}
 .review-top,.review-line,.review-actions,.review-tabs,.score-view{display:flex;align-items:center}
 .review-top,.review-line{justify-content:space-between;gap:16px}
-.review-top{margin-bottom:24px}
+.review-top{margin-bottom:24px;flex-wrap:wrap}
 .review-top p{margin-top:7px}
-.review-actions{gap:10px;flex-shrink:0}
+.review-actions{gap:10px;max-width:100%;flex-wrap:wrap}
 #save-status{font-size:.82rem;font-weight:600;color:var(--sub);max-width:166px}
 #save-status:empty{display:none}
 #save-status.success{color:var(--review-success)}

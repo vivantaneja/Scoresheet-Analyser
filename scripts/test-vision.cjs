@@ -143,6 +143,21 @@ test('Groq uploads preserve saved matches on failure and keep credentials privat
   const last = await (await localFetch(origin + '/api/data', { headers })).json();
   assert.equal(last.teamAName, 'Demo home');
   assert.equal(last.sheetVariant, 'fiba');
+
+  // An edit must survive a fresh read from the same session and stay private.
+  const save = await localFetch(origin + '/api/data', {
+    method:'PUT', headers:{...headers, 'Content-Type':'application/json'},
+    body:JSON.stringify({...last, teamAName:'Edited home', finalScoreTeamA:78})
+  });
+  assert.equal(save.status, 200);
+  const reload = await localFetch(origin + '/api/data', {headers});
+  assert.equal(reload.headers.get('cache-control'), 'private, no-store');
+  const edited = await reload.json();
+  assert.equal(edited.teamAName, 'Edited home');
+  assert.equal(edited.finalScoreTeamA, 78);
+  const independent = await localFetch(origin + '/api/data');
+  assert.equal(independent.status, 200);
+  assert.equal((await independent.json()).teamAName, '');
   assert.equal((await localFetch(origin + '/assets/test.css')).status, 200);
   assert.equal((await localFetch(origin + '/server.js')).status, 404);
 });

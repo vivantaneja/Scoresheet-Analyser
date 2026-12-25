@@ -51,7 +51,7 @@ Node-only image: see `Dockerfile`. Build: `docker build -t scoresheet-analyser .
 
 ## Vercel
 
-Set **`SCORESHEET_GROQ_API_KEY`**, **`SESSION_SECRET`**, **`UPSTASH_REDIS_REST_URL`**, and **`UPSTASH_REDIS_REST_TOKEN`** in the project env; redeploy after changes.
+Set **`SCORESHEET_GROQ_API_KEY`**, **`SESSION_SECRET`**, **`SCORESHEET_REDIS_REST_URL`** and **`SCORESHEET_REDIS_REST_TOKEN`** in production and redeploy. Keep **`SESSION_SECRET`** unchanged when restoring Redis so previous browsers can access their saved games. The server reads the original `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` pair only if both dedicated Redis variables are absent. Use separate storage for local development and previews.
 
 Create a Redis database in the [Upstash console](https://console.upstash.com/), copy the REST URL and token into Vercel.
 

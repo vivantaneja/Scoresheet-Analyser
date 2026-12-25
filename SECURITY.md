@@ -9,7 +9,7 @@
 ## Public multi-user mode
 
 - **`SESSION_SECRET`**: required in production (`NODE_ENV=production` or `VERCEL=1`). Used to sign the httpOnly **`sa_session`** cookie so each browser gets a stable anonymous user id. Rotate it to invalidate all sessions. Generate e.g. `openssl rand -hex 32`.
-- **`UPSTASH_REDIS_REST_*`**: on Vercel, scoresheet JSON is stored in Redis keyed by that user id. Protect the Upstash token like any database credential.
+- **`SCORESHEET_REDIS_REST_*`** (legacy **`UPSTASH_REDIS_REST_*`**) stores the Redis connection pair. Keep the REST token in server-only secrets and use separate databases for production and development. The server keys each game by its anonymous user id.
 - **Local**: without Redis, JSON lives under **`.user-data/`** (gitignored). Do not serve that directory from another web root.
 
 ## Rate limits

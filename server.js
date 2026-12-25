@@ -1272,14 +1272,18 @@ async function extractWithGroq(filePath, originalName, multerMime, sheetVariant)
 
 let redis = null;
 try {
-  const rUrl = process.env.UPSTASH_REDIS_REST_URL && String(process.env.UPSTASH_REDIS_REST_URL).trim();
-  const rTok = process.env.UPSTASH_REDIS_REST_TOKEN && String(process.env.UPSTASH_REDIS_REST_TOKEN).trim();
-  if (rUrl && rTok) {
+  // Select the URL and token together. Never send one database's token to another.
+  const dedicated = process.env.SCORESHEET_REDIS_REST_URL != null || process.env.SCORESHEET_REDIS_REST_TOKEN != null;
+  const url = (dedicated ? process.env.SCORESHEET_REDIS_REST_URL : process.env.UPSTASH_REDIS_REST_URL)?.trim();
+  const token = (dedicated ? process.env.SCORESHEET_REDIS_REST_TOKEN : process.env.UPSTASH_REDIS_REST_TOKEN)?.trim();
+  if (url && token) {
     const { Redis } = require('@upstash/redis');
-    redis = new Redis({ url: rUrl, token: rTok, retry: false, signal: () => AbortSignal.timeout(3200) });
+    redis = new Redis({ url, token, retry: false, signal: () => AbortSignal.timeout(3200) });
+  } else if (dedicated || url || token) {
+    console.warn('Redis requires a complete URL and token pair.');
   }
-} catch (e) {
-  console.warn('Upstash Redis init failed:', e.message);
+} catch {
+  console.warn('Redis configuration failed. Check the REST URL and token.');
 }
 
 /** Distributed upload caps (requires Redis). Env: UPLOAD_RATELIMIT_MAX (default 20), UPLOAD_RATELIMIT_WINDOW (default "1 h"). */
@@ -1395,7 +1399,7 @@ function persistenceErrorResponse() {
   if (IS_VERCEL && !redis) {
     return {
       error:
-        'Saving data is not configured on this host. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in the project environment, then redeploy.',
+        'Server storage is not configured. The site owner needs to check the Redis credentials.',
       errorCode: 'STORAGE_NOT_CONFIGURED'
     };
   }
@@ -1472,7 +1476,7 @@ async function uploadRatelimitMiddleware(req, res, next) {
       retryAfterSeconds: retrySec
     });
   } catch (e) {
-    console.error('uploadRatelimit:', e.message);
+    console.warn('Upload limiter unavailable. Using the per-instance limit.');
     return next();
   }
 }
@@ -1551,6 +1555,10 @@ const uploadLimiter = rateLimit({
 });
 
 app.set('trust proxy', 1);
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 app.use(sessionMiddleware);
 app.use(express.json({ limit: '1mb' }));
 

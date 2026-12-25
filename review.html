@@ -36,6 +36,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
           Export CSV
         </button>
+        <button type="button" class="btn" id="save-to-server" hidden>Save to server</button>
         <button type="button" class="btn primary" id="confirm-save" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
           <span>Save changes</span>
@@ -45,7 +46,7 @@
     <section id="empty-review" class="review-card" aria-live="polite">
       <h2>Loading game…</h2>
       <p></p>
-      <div hidden><a href="/" class="btn primary">Upload a scoresheet</a> <a class="btn" href="?demo=1">Try sample game</a> <button class="btn" type="button" id="manual">Enter manually</button></div>
+      <div hidden><a href="/" class="btn primary">Upload a scoresheet</a> <a class="btn" href="?demo=1">Try sample game</a> <button class="btn" type="button" id="manual">Enter manually</button> <button class="btn" type="button" id="restore-browser" hidden>Open browser copy</button></div>
     </section>
     <div id="editor" hidden>
       <div class="review-grid">

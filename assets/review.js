@@ -85,6 +85,8 @@ const storageKey = demo ? 'scoresheetAnalyser:demo-v1' : 'scoresheetAnalyser:las
 const teams = ['A', 'B'];
 const tabs = [...document.querySelectorAll('.review-tabs button')];
 const save = $('confirm-save');
+const sync = $('save-to-server');
+const defaultNote = $('review-note').textContent;
 const csv = $('export');
 const num = value => Number.isFinite(Number(value)) ? Math.max(0, Math.trunc(Number(value))) : 0;
 const periods = [1, 2, 3, 4];
@@ -109,10 +111,11 @@ let edits = 0;
 let saved = 0;
 let saving = false;
 let browserOnly = false;
-function stayLocal() {
-  browserOnly = true;
-  $('review-note').textContent = 'This game stays in this browser. Export a CSV to keep a separate copy.';
-  save.querySelector('span').textContent = 'Save in browser';
+function setBrowserOnly(local) {
+  browserOnly = local;
+  sync.hidden = !local;
+  $('review-note').textContent = local ? 'This draft stays in this browser until you save it to the server.' : defaultNote;
+  save.querySelector('span').textContent = local ? 'Save in browser' : 'Save changes';
 }
 let cumulative = false;
 
@@ -462,45 +465,71 @@ function useStorage() {
   return demo ? sessionStorage : localStorage;
 }
 
+// The API returns a fully populated blank record for a new session.
+function hasContent(value) {
+  if (value && typeof value === 'object') return Object.values(value).some(hasContent);
+  return typeof value === 'string' ? !!value.trim() : !!value;
+}
+
 function hasGame(data) {
-  return data && (teams.some(t => clean(data['team'+t+'Name']) || data['team'+t+'Players']?.length ||
-    num(data['finalScoreTeam'+t]) || sum(data['periodScoresTeam'+t] || [])) ||
-    data.runningScoreEvents?.length || data.competitionName || data.gameNumber || data.place || data.date || data.time);
+  return data && Object.keys(data).some(key =>
+    !['sheetVariant', 'pointsPerColumn', '__browserOnly'].includes(key) && hasContent(data[key]));
+}
+
+async function readServerGame() {
+  const response = await fetch('/api/data', {credentials:'same-origin', cache:'no-store'});
+  if (!response.ok) throw new Error('Load failed');
+  const record = await response.json();
+  if (!record || typeof record !== 'object' || Array.isArray(record) || record.error) throw new Error('Invalid game');
+  return record;
 }
 
 async function load() {
-  if (demo) {
-    $('review-note').textContent = 'Sample game. Changes stay in this tab and won’t affect your saved game.';
-    save.querySelector('span').textContent = 'Save sample';
-  }
-  let record;
+  let cached;
   if (demo || params.get('from') !== 'api') {
     try {
-      const cached = JSON.parse(useStorage().getItem(storageKey));
-      if (cached && (hasGame(cached) || cached.__browserOnly)) {
-        record = cached;
-        if(!demo && cached.__browserOnly) {
-          stayLocal();
-          delete cached.__browserOnly;
-        }
-      }
+      const data = JSON.parse(useStorage().getItem(storageKey));
+      if (data && (data.__browserOnly || hasGame(data))) cached = data;
     } catch {}
   }
   if (demo) {
-    start(record || window.demoGame());
-    return;
+    $('review-note').textContent = 'Sample game. Changes stay in this tab and won’t affect your saved game.';
+    save.querySelector('span').textContent = 'Save sample';
+    return start(cached || window.demoGame());
   }
-  if (!record) {
-    const response = await fetch('/api/data', {credentials:'same-origin',cache:'no-store'});
-    if (!response.ok) throw new Error('Load failed');
-    record = await response.json();
+  // Only an unsynced draft takes precedence over the current session's game.
+  if (cached?.__browserOnly) {
+    setBrowserOnly(true);
+    delete cached.__browserOnly;
+    return start(cached);
   }
-  if (browserOnly || hasGame(record) || params.get('from') === 'api') return start(record);
+  let record;
+  try {
+    record = await readServerGame();
+  } catch (error) {
+    if (!cached) throw error;
+    setBrowserOnly(true);
+    return start(cached);
+  }
+  if (hasGame(record) || params.get('from') === 'api') {
+    // Refresh an existing cache without replacing a newer upload from another tab.
+    if (cached) {
+      try {
+        if (localStorage.getItem(storageKey) === JSON.stringify(cached)) localStorage.setItem(storageKey, JSON.stringify(record));
+      } catch {}
+    }
+    return start(record);
+  }
   const empty = $('empty-review');
   empty.querySelector('h2').textContent = 'No game to review yet';
   empty.querySelector('p').textContent = 'Upload a sheet to see your game here, enter scores by hand or explore a sample.';
   empty.querySelector('div').hidden = false;
   $('manual').onclick = () => start(record);
+  if (cached) {
+    const restore = $('restore-browser');
+    restore.hidden = false;
+    restore.onclick = () => { setBrowserOnly(true); start(cached); };
+  }
 }
 
 function valid() {
@@ -512,40 +541,76 @@ function valid() {
   return false;
 }
 
-save.onclick = async () => {
+// Compare game content independently of property order. Never replace an existing
+// game during draft recovery without checking what's on the server first.
+function gameSignature(data) {
+  const record = {sheetVariant:'ireland',pointsPerColumn:40,...normalize(data)};
+  // An explicit zero in a player override can cancel points read from the sheet.
+  // Ignore empty top-level defaults only, never the contents of an override.
+  for (const key of Object.keys(record)) {
+    if (key !== 'playerScoringOverrides' && !hasContent(record[key])) delete record[key];
+  }
+  return JSON.stringify(record, (_, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value
+  );
+}
+
+async function saveGame(recover) {
   if (saving || !valid()) return;
   if (refreshChecks().length && !confirm('Some scores need attention. Save these values anyway?')) return;
-  saving = save.disabled = true;
+  saving = save.disabled = sync.disabled = true;
   const snapshot = JSON.stringify(game);
   const version = edits;
-  status('Saving…');
+  status(recover ? 'Checking server…' : 'Saving…');
   try {
-    if (!demo && !browserOnly) {
-      const response = await fetch('/api/data', {
-        method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:snapshot
-      });
-      if (response.status === 503) stayLocal();
-      else if (!response.ok || !(await response.json()).ok) throw new Error('Save failed');
+    const attemptServer = !demo && (!browserOnly || recover);
+    if (attemptServer) {
+      try {
+        let needsWrite = true;
+        if (recover) {
+          const current = await readServerGame();
+          needsWrite = gameSignature(current) !== gameSignature(JSON.parse(snapshot));
+          if (needsWrite && hasGame(current) &&
+              !confirm('A different copy is saved on the server. Replace it with this browser’s game?')) {
+            status(saved !== edits ? 'Unsaved changes' : 'Kept in browser', 'pending');
+            return;
+          }
+        }
+        if (needsWrite) {
+          status('Saving…');
+          const response = await fetch('/api/data', {
+            method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:snapshot
+          });
+          if (!response.ok || !(await response.json()).ok) throw new Error('Save failed');
+        }
+        if (recover) setBrowserOnly(false);
+      } catch {
+        setBrowserOnly(true);
+      }
     }
     try {
       useStorage().setItem(storageKey, browserOnly ? JSON.stringify({...JSON.parse(snapshot),__browserOnly:true}) : snapshot);
     } catch {
       if (demo || browserOnly) throw new Error('Browser storage unavailable');
-      // The server accepted this snapshot. Do not show a stale browser copy on the next visit.
       try { localStorage.removeItem(storageKey); } catch {}
       saved = version;
       status(edits !== saved ? 'Unsaved changes' : 'Saved on server only', 'pending');
       return;
     }
     saved = version;
-    status(edits !== saved ? 'Unsaved changes' : demo ? 'Sample saved' : browserOnly ? 'Saved in browser' : 'Saved', edits !== saved ? 'pending' : 'success');
+    if (edits !== saved) status('Unsaved changes', 'pending');
+    else if (browserOnly && attemptServer) status('Server save failed. Saved in browser.', 'pending');
+    else status(demo ? 'Sample saved' : browserOnly ? 'Saved in browser' : recover ? 'Saved to server' : 'Saved', 'success');
   } catch {
     status(demo ? 'Tab storage unavailable. Export a CSV.' :
       'Save failed. Retry or export CSV.', 'error');
   } finally {
-    saving = save.disabled = false;
+    saving = save.disabled = sync.disabled = false;
   }
-};
+}
+save.onclick = () => saveGame(false);
+sync.onclick = () => saveGame(true);
 
 function csvCell(value) {
   let s = String(value ?? '');
@@ -587,6 +652,6 @@ load().catch(() => {
   $('review-note').textContent = 'Your previous server copy will stay unchanged.';
   empty.querySelector('div').hidden = false;
   $('manual').textContent = 'Enter game in browser';
-  $('manual').onclick = () => { stayLocal(); start({}); };
+  $('manual').onclick = () => { setBrowserOnly(true); start({}); };
   save.disabled = csv.disabled = true;
 });

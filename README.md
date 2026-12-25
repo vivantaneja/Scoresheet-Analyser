@@ -4,7 +4,7 @@ Web app for uploading basketball scoresheet **images** (JPEG/PNG/GIF/WebP), extr
 
 [Open the sample game](https://scoresheet-analyser.vivantaneja.com/review.html?demo=1) to check rosters, edit player points and export a CSV without uploading a photo. Sample edits stay in the current browser tab.
 
-If the session database is unreachable, the editor offers a browser-only game and labels local saves. Export a CSV before clearing browser data or working on another game. The sample always stays separate.
+If the session database is unreachable, the editor offers a browser-only game and labels local saves. When storage returns, use **Save to server** on that draft. The app asks before replacing a different game. Export a CSV before clearing browser data or working on another game. The sample always stays separate.
 
 The upload page previews each photo before you send it. An accepted upload replaces the previous game for your session. Export any game you want to keep first.
 
@@ -29,7 +29,7 @@ See **[SETUP.md](SETUP.md)** for a short checklist.
 2. Set environment variables:
    - **`SCORESHEET_GROQ_API_KEY`** as a production secret and optional **`GROQ_MODEL`**. The server uses `GROQ_API_KEY` only when the dedicated secret is absent. The default is [Qwen 3.8 27B](https://console.groq.com/docs/vision).
    - **`SESSION_SECRET`**: a long random string (32+ characters) used to sign the httpOnly session cookie so each browser gets a stable anonymous user id.
-   - **`UPSTASH_REDIS_REST_URL`** and **`UPSTASH_REDIS_REST_TOKEN`**: [Upstash](https://upstash.com/) Redis (REST) so each user’s scoresheet JSON persists across serverless invocations. Without these on Vercel, `/api` returns 503. The same Redis powers **distributed upload rate limits** (optional tuning: `UPLOAD_RATELIMIT_MAX`, `UPLOAD_RATELIMIT_WINDOW`).
+   - **`SCORESHEET_REDIS_REST_URL`** and **`SCORESHEET_REDIS_REST_TOKEN`** (or the original `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` pair if both dedicated variables are absent): [Upstash](https://upstash.com/) Redis (REST) so each user’s scoresheet JSON persists across serverless invocations. Without these on Vercel, `/api` returns 503. The same Redis powers **distributed upload rate limits** (optional tuning: `UPLOAD_RATELIMIT_MAX`, `UPLOAD_RATELIMIT_WINDOW`).
    - Optional **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)  -  human verification before upload (recommended for a public site).
 3. `vercel.json` bundles `server.js` plus `*.html`, `assets/**`, `schema.json`, `extraction-prompt.txt`.
 
