@@ -10,7 +10,7 @@ The upload page previews each photo before you send it. An accepted upload repla
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) 18+ (uses built-in `fetch`)
+- [Node.js](https://nodejs.org/) 20+
 - An API key for the configured extraction backend (see [SETUP.md](SETUP.md))
 
 ## Local setup
@@ -31,7 +31,13 @@ See **[SETUP.md](SETUP.md)** for a short checklist.
    - **`SESSION_SECRET`**: a long random string (32+ characters) used to sign the httpOnly session cookie so each browser gets a stable anonymous user id.
    - **`SCORESHEET_REDIS_REST_URL`** and **`SCORESHEET_REDIS_REST_TOKEN`** (or the original `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` pair if both dedicated variables are absent): [Upstash](https://upstash.com/) Redis (REST) so each user’s scoresheet JSON persists across serverless invocations. Without these on Vercel, `/api` returns 503. The same Redis powers **distributed upload rate limits** (optional tuning: `UPLOAD_RATELIMIT_MAX`, `UPLOAD_RATELIMIT_WINDOW`).
    - Optional **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)  -  human verification before upload (recommended for a public site).
-3. `vercel.json` bundles `server.js` plus `*.html`, `assets/**`, `schema.json`, `extraction-prompt.txt`.
+3. Vercel routes web requests to Express via `api/app.js`. Keep `public/` empty so only the assets and pages served by Express are available to browsers.
+
+### Weekly Redis check
+
+The private Vercel schedule `redis-ping` runs on Mondays at 09:00 UTC, subject to scheduler jitter. It uses the two production `SCORESHEET_REDIS_REST_*` settings to send a Redis `PING`. It requires `PONG` and retries transient failures twice. It never reads or writes match data. Check execution history or run it manually under **Schedules** in the Vercel project. Change the cadence in `vercel.json` and redeploy to update it.
+
+Run `node --test scripts/test-redis-ping.cjs scripts/test-vision.cjs` to test with mock services.
 
 Locally, Redis is optional: data is stored under **`.user-data/<session-id>.json`** (gitignored).
 

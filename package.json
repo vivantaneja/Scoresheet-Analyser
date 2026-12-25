@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Editable scoresheet viewer",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "main": "server.js",
   "scripts": {
@@ -14,6 +14,7 @@
   "dependencies": {
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.37.0",
+    "@vercel/schedules": "0.1.0",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-rate-limit": "^8.3.2",

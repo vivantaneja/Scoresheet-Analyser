@@ -6,7 +6,7 @@
 npm install
 ```
 
-**Node.js 18+** required.
+**Node.js 20+** required.
 
 ## 2. Environment
 

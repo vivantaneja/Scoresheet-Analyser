@@ -1,13 +1,22 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "server.js",
-      "use": "@vercel/node",
-      "config": {
-        "includeFiles": ["*.html", "assets/**", "schema.json", "schema-fiba.json", "extraction-prompt.txt", "extraction-prompt-fiba.txt"]
-      }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/app.js": {
+      "includeFiles": "{*.html,assets/**,schema*.json,extraction-prompt*.txt}"
+    },
+    "api/redis-ping.js": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }],
+      "maxDuration": 30
     }
-  ],
-  "routes": [{"src": "/(.*)", "dest": "/server.js"}]
+  },
+  "schedules": {
+    "redis-ping": {
+      "schedule": "0 9 * * 1",
+      "timezone": "UTC",
+      "function": "api/redis-ping"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/app" }]
 }
