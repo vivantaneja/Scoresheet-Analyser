@@ -27,7 +27,7 @@ See **[SETUP.md](SETUP.md)** for a short checklist.
 
 1. Connect the repo and deploy.
 2. Set environment variables:
-   - **`GROQ_API_KEY`** and optional **`GROQ_MODEL`**. The default is [Qwen 3.8 27B](https://console.groq.com/docs/vision).
+   - **`SCORESHEET_GROQ_API_KEY`** as a production secret and optional **`GROQ_MODEL`**. The server uses `GROQ_API_KEY` only when the dedicated secret is absent. The default is [Qwen 3.8 27B](https://console.groq.com/docs/vision).
    - **`SESSION_SECRET`**: a long random string (32+ characters) used to sign the httpOnly session cookie so each browser gets a stable anonymous user id.
    - **`UPSTASH_REDIS_REST_URL`** and **`UPSTASH_REDIS_REST_TOKEN`**: [Upstash](https://upstash.com/) Redis (REST) so each user’s scoresheet JSON persists across serverless invocations. Without these on Vercel, `/api` returns 503. The same Redis powers **distributed upload rate limits** (optional tuning: `UPLOAD_RATELIMIT_MAX`, `UPLOAD_RATELIMIT_WINDOW`).
    - Optional **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)  -  human verification before upload (recommended for a public site).

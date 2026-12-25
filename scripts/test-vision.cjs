@@ -78,6 +78,16 @@ test('Groq uploads preserve saved matches on failure and keep credentials privat
     assert.equal(body.reasoning_effort, 'none');
     assert.equal(body.response_format.type, 'json_object');
   }
+  process.env.SCORESHEET_GROQ_API_KEY = 'test-production-only';
+  const beforeOverride = calls.length;
+  assert.equal((await upload('fiba'))[0], 200);
+  assert.equal(calls.at(-1).auth, 'Bearer test-production-only');
+  status = 401;
+  assert.equal((await upload())[1].errorCode, 'EXTRACTION_AUTH');
+  assert.equal(calls.length, beforeOverride + 2);
+  assert.doesNotMatch(errors.join(' '), /test-production-only/);
+  status = 200;
+  delete process.env.SCORESHEET_GROQ_API_KEY;
   // Simulate a storage outage only inside the temporary test directory.
   const store = path.join(tmp, '.user-data');
   const backup = path.join(tmp, 'prior-data');

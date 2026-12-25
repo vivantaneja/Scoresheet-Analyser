@@ -27,7 +27,7 @@ In `.env`:
 ### Rotate a Groq key
 
 1. Create a replacement key in the [Groq console](https://console.groq.com/keys). Store it only in the server environment.
-2. Update `GROQ_API_KEY` in each environment you use. Local process variables take precedence over `.env`. Restart the local server. On Vercel, update the project variable for the intended environment and redeploy.
+2. Set `SCORESHEET_GROQ_API_KEY` as a server-only production secret. It takes precedence over `GROQ_API_KEY`. Use a separate `GROQ_API_KEY` for local testing. Local process variables take precedence over `.env`. Restart the local server. On Vercel, update the project variable for the intended environment and redeploy.
 3. Leave `GROQ_MODEL` unset for the [current default vision model](https://console.groq.com/docs/model/qwen/qwen3.8-27b), `qwen/qwen3.8-27b`. The old Llama 4 Scout setting automatically maps to this default after [Groq retired Scout](https://console.groq.com/docs/deprecations). Other model overrides must support image input and JSON mode.
 4. Verify a real upload with synthetic data in a fresh browser session. A successful upload replaces that session’s previous match. Retire the old credential once all environments using it have migrated.
 
@@ -51,7 +51,7 @@ Node-only image: see `Dockerfile`. Build: `docker build -t scoresheet-analyser .
 
 ## Vercel
 
-Set **`GROQ_API_KEY`**, **`SESSION_SECRET`**, **`UPSTASH_REDIS_REST_URL`**, and **`UPSTASH_REDIS_REST_TOKEN`** in the project env; redeploy after changes.
+Set **`SCORESHEET_GROQ_API_KEY`**, **`SESSION_SECRET`**, **`UPSTASH_REDIS_REST_URL`**, and **`UPSTASH_REDIS_REST_TOKEN`** in the project env; redeploy after changes.
 
 Create a Redis database in the [Upstash console](https://console.upstash.com/), copy the REST URL and token into Vercel.
 

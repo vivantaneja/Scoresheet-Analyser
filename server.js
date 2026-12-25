@@ -1230,10 +1230,15 @@ async function extractWithChatCompletionsVision(filePath, originalName, multerMi
   return normalizeExtracted(parsed, sheetVariant);
 }
 
-async function extractWithGroq(filePath, originalName, multerMime, sheetVariant) {
-  const apiKey = String(process.env.GROQ_API_KEY || '')
+function visionApiKey() {
+  // Prefer the app-specific production secret. Never retry an invalid key with another credential.
+  return String(process.env.SCORESHEET_GROQ_API_KEY || process.env.GROQ_API_KEY || '')
     .trim()
     .replace(/^["']|["']$/g, '');
+}
+
+async function extractWithGroq(filePath, originalName, multerMime, sheetVariant) {
+  const apiKey = visionApiKey();
   if (!apiKey) {
     throw visionHttpError(401, '');
   }
@@ -1769,7 +1774,7 @@ if (!IS_VERCEL && require.main === module) {
       console.log(`On your phone (same Wi‑Fi): http://${lan}:${PORT}`);
     }
     console.log('Extraction: vision + JSON');
-    console.log('Extraction API key:', process.env.GROQ_API_KEY ? 'set' : 'NOT SET');
+    console.log('Extraction API key:', visionApiKey() ? 'set' : 'NOT SET');
     console.log('GROQ_MODEL:', groqVisionModel());
     console.log('Per-user store:', redis ? 'Upstash Redis' : 'local .user-data/*.json');
     console.log('Upload ratelimit (Upstash):', uploadRatelimit ? 'on' : 'off (set UPSTASH_REDIS_* for distributed limits)');
