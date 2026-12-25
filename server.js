@@ -2,8 +2,8 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 require('dotenv').config({
-  path: path.join(__dirname, '.env'),
-  override: true
+  // A local file must not supersede a rotated deployment credential.
+  path: path.join(__dirname, '.env')
 });
 const express = require('express');
 const fs = require('fs');
@@ -194,7 +194,16 @@ const MIME_TO_CHAT_VISION = {
 };
 
 const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_DEFAULT_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+const GROQ_DEFAULT_VISION_MODEL = 'qwen/qwen3.8-27b';
+// The old example config pinned Scout. Groq retired it for free and developer plans.
+const GROQ_RETIRED_SCOUT = 'meta-llama/llama-4-scout-17b-16e-instruct';
+function groqVisionModel() {
+  const configured = (process.env.GROQ_MODEL || '').trim();
+  return !configured || configured === GROQ_RETIRED_SCOUT ? GROQ_DEFAULT_VISION_MODEL : configured;
+}
+if (process.env.GROQ_MODEL?.trim() === GROQ_RETIRED_SCOUT) {
+  console.warn('The configured Llama 4 Scout model has retired. Using ' + GROQ_DEFAULT_VISION_MODEL + '.');
+}
 
 /**
  * Upper bound for `max_completion_tokens` (Groq often documents 8192; some models allow more).
@@ -865,8 +874,11 @@ function formatExtractionErrorForClient(err) {
   const msg = getErrorMessage(err);
   const lower = msg.toLowerCase();
 
-  if (/groq_api_key not set|extraction api key not set/i.test(msg)) {
-    return 'Extraction is not configured on this server. Ask the site administrator to set the extraction API key.';
+  if (err?.errorCode === 'EXTRACTION_AUTH') {
+    return 'Automatic analysis is unavailable. The site owner needs to check the extraction API key and permissions.';
+  }
+  if (err?.errorCode === 'EXTRACTION_MODEL') {
+    return 'Automatic analysis is unavailable. The site owner needs to check the vision model configuration.';
   }
   if (/extraction supports images only/i.test(msg)) return msg;
   if (/image is still too large|after encoding/i.test(msg)) return msg;
@@ -929,9 +941,7 @@ function formatExtractionErrorForClient(err) {
     return 'The AI service had a server error. Please try again in a few minutes.';
   }
 
-  const safe = msg.replace(/\s+/g, ' ').trim();
-  if (safe.length > 280) return safe.slice(0, 277) + '…';
-  return safe || 'Extraction failed. Please try again.';
+  return 'Could not read this scoresheet. Please try again.';
 }
 
 function formatGenericServerError(err) {
@@ -1077,6 +1087,23 @@ function mergeFibaPhaseResults(rosterNorm, scoreNorm) {
   return out;
 }
 
+// Never log or forward provider bodies, which may contain match data or credential fragments.
+function visionHttpError(status, rawText) {
+  let code;
+  try { code = JSON.parse(rawText)?.error?.code; } catch {}
+  const err = new Error('Vision chat API HTTP ' + status);
+  if (status === 404 || ['model_decommissioned', 'model_not_found', 'model_permission_blocked'].includes(code)) {
+    err.errorCode = 'EXTRACTION_MODEL';
+  } else if (status === 401 || status === 403 || code === 'invalid_api_key') {
+    err.errorCode = 'EXTRACTION_AUTH';
+  } else if (status === 429) {
+    err.errorCode = 'EXTRACTION_RATE_LIMIT';
+    const retryMs = parseRetryDelayMs(new Error(rawText));
+    if (retryMs) err.message += ' retry in ' + Math.ceil(retryMs / 1000) + 's';
+  }
+  return err;
+}
+
 async function extractWithChatCompletionsVision(filePath, originalName, multerMime, options) {
   const {
     url,
@@ -1121,6 +1148,8 @@ async function extractWithChatCompletionsVision(filePath, originalName, multerMi
     const body = {
       model,
       temperature: 0,
+      // Qwen instruct mode leaves the token budget available for the sheet.
+      ...(model === GROQ_DEFAULT_VISION_MODEL ? { reasoning_effort: 'none' } : {}),
       max_completion_tokens: maxCompletionTokens,
       response_format: { type: 'json_object' },
       messages: [
@@ -1170,22 +1199,29 @@ async function extractWithChatCompletionsVision(filePath, originalName, multerMi
       maxCompletionTokens = Math.max(256, Math.floor(maxCompletionTokens / 2));
       continue;
     }
-    throw new Error(`Vision chat API HTTP ${res.status}: ${rawText.slice(0, 800)}`);
+    throw visionHttpError(res.status, rawText);
   }
   if (!res.ok) {
-    throw new Error(`Vision chat API HTTP ${res.status} (after retries): ${rawText.slice(0, 800)}`);
+    throw visionHttpError(res.status, rawText);
   }
   let data;
   try {
     data = JSON.parse(rawText);
   } catch (e) {
-    throw new Error(`Vision chat API returned invalid JSON body: ${rawText.slice(0, 300)}`);
+    throw new Error('Vision chat API returned invalid JSON body.');
+  }
+  if (data?.choices?.[0]?.finish_reason === 'length') {
+    throw new Error('EXTRACT_JSON_OUTPUT_LIMIT');
   }
   const content = data?.choices?.[0]?.message?.content;
   if (content == null || typeof content !== 'string') {
     throw new Error('Vision chat API returned no message content.');
   }
   const parsed = parseJsonFromResponse(content.trim().replace(/^```json?\s*|\s*```$/g, ''));
+  // Don't overwrite a previously saved match if the provider returns empty or broken JSON.
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Object.keys(parsed).length) {
+    throw new Error('Vision chat API returned invalid JSON content.');
+  }
   if (process.env.EXTRACTION_DEBUG === '1' && !IS_VERCEL) {
     try {
       fs.writeFileSync(EXTRACTION_DEBUG_FILE, JSON.stringify(parsed, null, 2), 'utf8');
@@ -1199,9 +1235,9 @@ async function extractWithGroq(filePath, originalName, multerMime, sheetVariant)
     .trim()
     .replace(/^["']|["']$/g, '');
   if (!apiKey) {
-    throw new Error('Extraction API key not set. Add it to .env and restart the server.');
+    throw visionHttpError(401, '');
   }
-  const model = (process.env.GROQ_MODEL || GROQ_DEFAULT_VISION_MODEL).trim();
+  const model = groqVisionModel();
   const baseOpts = {
     url: GROQ_CHAT_COMPLETIONS_URL,
     apiKey,
@@ -1228,8 +1264,8 @@ async function extractWithGroq(filePath, originalName, multerMime, sheetVariant)
       const merged = mergeFibaPhaseResults(rosterNorm, scoreNorm);
       return merged;
     } catch (e) {
-      if (/extract_json_output_limit/i.test(getErrorMessage(e))) throw e;
-      console.warn('FIBA scoring pass (2/2) failed; using roster pass only:', getErrorMessage(e));
+      if (e.errorCode || /extract_json_output_limit/i.test(getErrorMessage(e))) throw e;
+      console.warn('FIBA scoring pass failed. Using roster pass only.');
       return rosterNorm;
     }
   }
@@ -1550,7 +1586,8 @@ app.get('/assets/demo-scoresheet.png', (req, res) => {
   if (fs.existsSync(p)) return res.sendFile(p);
   res.status(404).send('Not found');
 });
-app.use(express.static(__dirname));
+// Explicit page routes above. Keep server files, debug data and uploads private.
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { index: false }));
 
 app.get('/api/data', apiReadLimiter, async (req, res) => {
   if (!persistenceAvailable()) {
@@ -1603,6 +1640,7 @@ app.post(
   const filePath = req.file && req.file.path;
   try {
     if (!persistenceAvailable()) {
+      unlinkUploadSilently(filePath);
       return res.status(503).json(persistenceErrorResponse());
     }
     if (!req.file) {
@@ -1646,11 +1684,13 @@ app.post(
       await saveUserData(req.userId, extracted);
     } catch (extractErr) {
       unlinkUploadSilently(filePath);
-      const msg = extractErr?.message || extractErr?.toString?.() || 'Extraction failed';
-      console.error('Extraction error:', msg);
-      return res.status(500).json({
+      const errorCode = extractErr.errorCode || 'EXTRACTION_FAILED';
+      const status = errorCode === 'EXTRACTION_RATE_LIMIT' ? 429
+        : errorCode === 'EXTRACTION_AUTH' || errorCode === 'EXTRACTION_MODEL' ? 503 : 500;
+      console.error('Extraction error:', errorCode);
+      return res.status(status).json({
         error: formatExtractionErrorForClient(extractErr),
-        errorCode: 'EXTRACTION_FAILED',
+        errorCode,
         uploaded: true,
         filename: originalName
       });
@@ -1713,7 +1753,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong. Please try again.', errorCode: 'INTERNAL_ERROR' });
 });
 
-if (!IS_VERCEL) {
+if (!IS_VERCEL && require.main === module) {
   app.listen(PORT, HOST, () => {
     console.log(`Server at http://localhost:${PORT}`);
     const lan = getLanIPv4();
@@ -1722,7 +1762,7 @@ if (!IS_VERCEL) {
     }
     console.log('Extraction: vision + JSON');
     console.log('Extraction API key:', process.env.GROQ_API_KEY ? 'set' : 'NOT SET');
-    console.log('GROQ_MODEL:', (process.env.GROQ_MODEL || GROQ_DEFAULT_VISION_MODEL).trim());
+    console.log('GROQ_MODEL:', groqVisionModel());
     console.log('Per-user store:', redis ? 'Upstash Redis' : 'local .user-data/*.json');
     console.log('Upload ratelimit (Upstash):', uploadRatelimit ? 'on' : 'off (set UPSTASH_REDIS_* for distributed limits)');
     const tsSec = !!(process.env.TURNSTILE_SECRET_KEY && String(process.env.TURNSTILE_SECRET_KEY).trim());

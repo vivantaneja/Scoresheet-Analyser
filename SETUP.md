@@ -10,6 +10,8 @@ npm install
 
 ## 2. Environment
 
+Copy the example only when creating a new local configuration. Preserve any existing session, storage and verification settings.
+
 ```bash
 cp .env.example .env
 ```
@@ -17,10 +19,19 @@ cp .env.example .env
 In `.env`:
 
 1. **`GROQ_API_KEY`**: vision extraction API key (required for uploads to work).
-2. Optional **`GROQ_MODEL`**: defaults are in `.env.example`.
+2. Optional **`GROQ_MODEL`**: leave this unset to use the supported vision model. The commented Scout example is obsolete.
 3. Optional **`CHAT_VISION_MAX_TOKENS`**: default `8192`. Large scoresheets need headroom for valid JSON with `json_object` mode; if the API rejects max output, try `4096`.
 4. Optional **`SESSION_SECRET`**: 32+ random characters. Required when `NODE_ENV=production`; omitted locally uses a dev-only default.
 5. Optional **`UPSTASH_REDIS_REST_URL`** / **`UPSTASH_REDIS_REST_TOKEN`**: omit locally (uses **`.user-data/`**); required on Vercel for persistence.
+
+### Rotate a Groq key
+
+1. Create a replacement key in the [Groq console](https://console.groq.com/keys). Store it only in the server environment.
+2. Update `GROQ_API_KEY` in each environment you use. Local process variables take precedence over `.env`. Restart the local server. On Vercel, update the project variable for the intended environment and redeploy.
+3. Leave `GROQ_MODEL` unset for the [current default vision model](https://console.groq.com/docs/model/qwen/qwen3.8-27b), `qwen/qwen3.8-27b`. The old Llama 4 Scout setting automatically maps to this default after [Groq retired Scout](https://console.groq.com/docs/deprecations). Other model overrides must support image input and JSON mode.
+4. Verify a real upload with synthetic data in a fresh browser session. A successful upload replaces that session’s previous match. Retire the old credential once all environments using it have migrated.
+
+A startup message confirming a key is set checks only its presence. `EXTRACTION_AUTH` indicates an absent key, rejected credential or denied access. `EXTRACTION_MODEL` indicates an unavailable model. `EXTRACTION_RATE_LIMIT` means you should wait before retrying.
 
 ## 3. Run
 
@@ -36,7 +47,7 @@ Use **JPEG, PNG, GIF, or WebP**. Size limits: **`UPLOAD_MAX_FILE_MB`** (multipar
 
 ## Docker
 
-Node-only image: see `Dockerfile`. Build: `docker build -t scoresheet-analyser .`, then run with `-e GROQ_API_KEY=...`.
+Node-only image: see `Dockerfile`. Build: `docker build -t scoresheet-analyser .`, then pass the server environment at runtime with `--env-file .env`.
 
 ## Vercel
 
