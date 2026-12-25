@@ -94,12 +94,13 @@
     var img = await loadImageFromFile(file);
     var w = img.naturalWidth;
     var h = img.naturalHeight;
-    var maxEdge = 2560;
+    // Pixel count affects the model's input budget even for small compressed files.
+    var maxEdge = 2048;
     var maxDim = Math.max(w, h);
-    if (file.size < 1.75 * 1024 * 1024 && maxDim <= maxEdge) {
+    var scale = Math.min(1, maxEdge / maxDim, Math.sqrt(2400000 / (w * h)));
+    if (file.size < 1.75 * 1024 * 1024 && scale === 1) {
       return file;
     }
-    var scale = maxDim > maxEdge ? maxEdge / maxDim : 1;
     w = Math.max(1, Math.round(w * scale));
     h = Math.max(1, Math.round(h * scale));
     var canvas = document.createElement('canvas');
@@ -241,7 +242,7 @@
       report('Reading your scoresheet. Keep this tab open…');
       sent=true;
       const res=await fetch('/api/upload',{method:'POST',body:payload,credentials:'same-origin'});
-      const result=await res.json().catch(()=>({}));
+      const result=(await res.json().catch(()=>null)) || {};
       if(!res.ok || !result.ok || !result.data) {
         const fallback = res.status===413 ? 'The photo is too large. Crop the edges and try again.' :
           res.status===429 ? 'Too many uploads. Please try again later.' :

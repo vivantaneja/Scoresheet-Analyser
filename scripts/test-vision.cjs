@@ -77,6 +77,20 @@ test('Groq uploads preserve saved matches on failure and keep credentials privat
     assert.equal(body.model, 'qwen/qwen3.8-27b');
     assert.equal(body.reasoning_effort, 'none');
     assert.equal(body.response_format.type, 'json_object');
+    const prompt = body.messages[0].content[0].text;
+    assert.ok(prompt.length < 5000, 'Keep room for the photo within the input budget');
+    assert.match(prompt, variant === 'fiba' ? /FIBA international/ : /Basketball Ireland/);
+    const shape = JSON.parse(prompt.split('\n').find(line => line.startsWith('{')));
+    const schema = require(variant === 'fiba' ? '../schema-fiba.json' : '../schema.json');
+    assert.deepEqual(Object.keys(shape).sort(), Object.keys(schema.properties).sort());
+    for (const [key, item] of Object.entries(schema.properties)) {
+      if (item.type !== 'array') continue;
+      if (item.items.type === 'object') {
+        assert.deepEqual(Object.keys(shape[key][0]), Object.keys(item.items.properties));
+      } else {
+        assert.deepEqual(shape[key], [0, 0, 0, 0]);
+      }
+    }
   }
   process.env.SCORESHEET_GROQ_API_KEY = 'test-production-only';
   const beforeOverride = calls.length;
@@ -108,6 +122,7 @@ test('Groq uploads preserve saved matches on failure and keep credentials privat
     [401, 'invalid_api_key', 503, 'EXTRACTION_AUTH'],
     [403, 'forbidden', 503, 'EXTRACTION_AUTH'],
     [400, 'model_decommissioned', 503, 'EXTRACTION_MODEL'],
+    [413, 'rate_limit_exceeded', 413, 'EXTRACTION_INPUT_LIMIT'],
     [429, 'rate_limit_exceeded', 429, 'EXTRACTION_RATE_LIMIT'],
     [200, null, 500, 'EXTRACTION_FAILED']
   ]) {
