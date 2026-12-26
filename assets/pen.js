@@ -153,6 +153,8 @@
       }
     }
     const scores = length - intro;
+    // Slow the pen and its easing together, independent of the page scroll speed.
+    const writingRate = 0.6;
     let entry=0, from=0, to=0, position=0, target=0, speed=0;
     let frame=0, lastFrame=null, settleTimer=0, finished=false;
     const completed = () => {
@@ -167,7 +169,7 @@
     };
     function advance(now) {
       frame = 0;
-      const dt = lastFrame === null ? 0 : Math.min(32, now-lastFrame);
+      const dt = lastFrame === null ? 0 : Math.min(32, now-lastFrame) * writingRate;
       lastFrame = now;
       // Ease into wheel ticks and trackpad flicks, keeping a single forward pen.
       // Time-based damping gives the same feel at different refresh rates.
