@@ -81,7 +81,9 @@ function resolveJerseyToRoster(jersey, rosterKitNos) {
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const demo = params.get('demo') === '1';
-const storageKey = demo ? 'scoresheetAnalyser:demo-v1' : 'scoresheetAnalyser:lastExtract';
+const trial = demo && params.get('photo') === '1';
+const storageKey = trial ? 'scoresheetAnalyser:trial' : demo ? 'scoresheetAnalyser:ireland-v1' : 'scoresheetAnalyser:lastExtract';
+let trialImage = '';
 const teams = ['A', 'B'];
 const tabs = [...document.querySelectorAll('.review-tabs button')];
 const save = $('confirm-save');
@@ -237,17 +239,18 @@ function refreshChecks() {
     const listed = players(t).map(p => jerseyStatKey(p.kitNo)).filter(Boolean);
     const final = finalScore(t);
     $('total-' + t).textContent = total;
-    if (new Set(listed).size !== listed.length) issues.push(`Team ${t} has a duplicate jersey number.`);
-    if (total !== final) issues.push(`Team ${t} players total ${total} vs ${final} final.`);
-    if (sumQ !== final) issues.push(`Team ${t} periods total ${sumQ} vs ${final} final.`);
+    const name = teamName('A') === teamName('B') ? `${teamName(t)} (${t})` : teamName(t);
+    if (new Set(listed).size !== listed.length) issues.push(`${name} has a duplicate jersey number.`);
+    if (total !== final) issues.push(`Player points for ${name} total ${total}, but the final score is ${final}.`);
+    if (sumQ !== final) issues.push(`Period scores for ${name} total ${sumQ}, but the final score is ${final}.`);
     if (hasBox && num(game['r3FinalScoreTeam' + t]) !== final) {
-      issues.push(`Team ${t} has ${num(game['r3FinalScoreTeam' + t])} in the original final box.`);
+      issues.push(`The sheet shows ${num(game['r3FinalScoreTeam' + t])} for ${name} in the final box.`);
     }
   }
   const result = $('check-result');
   const overtimeNote = teams.some(t => overtime(t)) ? ` Includes overtime (${overtime('A')}–${overtime('B')}).` : '';
   result.classList.toggle('attention', !!issues.length);
-  const message = issues.length ? issues.join(' ') : teams.some(t => finalScore(t))
+  const message = issues.length ? issues.join('\n') : teams.some(t => finalScore(t))
       ? 'Period and player totals match the final score.' : 'Enter the quarter scores, final score and player points.';
   result.innerHTML = (issues.length ? warning : checkMark) + '<span>' + escapeText(message + overtimeNote) + '</span>';
   return issues;
@@ -436,13 +439,14 @@ function renderDetails() {
   $('game').oninput = event => {
     const input = event.target;
     game[input.id] = input.type === 'number' ? num(input.value) : input.value;
-    if (input.id.startsWith('r2')) refreshChecks();
+    if (input.id.startsWith('r2') || /^team[AB]Name$/.test(input.id)) refreshChecks();
     refreshBoard();
   };
 }
 
 function start(input) {
   game = normalize(input);
+  document.querySelector('.review-actions').hidden = false;
   renderScores();
   renderDetails();
   $('rosters').innerHTML = '<div id="roster-A"></div><div id="roster-B"></div>';
@@ -488,12 +492,42 @@ async function load() {
   let cached;
   if (demo || params.get('from') !== 'api') {
     try {
-      const data = JSON.parse(useStorage().getItem(storageKey));
-      if (data && (data.__browserOnly || hasGame(data))) cached = data;
+      const record = JSON.parse(useStorage().getItem(storageKey));
+      if (trial) {
+        if (record?.game && /^data:image\/(jpeg|png|gif|webp);base64,/i.test(record.image)) {
+          trialImage = record.image;
+          cached = record.game;
+        }
+      } else if (record && (record.__browserOnly || hasGame(record))) cached = record;
     } catch {}
   }
   if (demo) {
-    $('review-note').textContent = 'Sample game. Changes stay in this tab and won’t affect your saved game.';
+    if (trial && !cached) {
+      location.replace('/upload.html?demo=1');
+      return;
+    }
+    document.querySelector('.review-top h1').textContent = trial ? 'Review your photo' : 'Review sample game';
+    $('review-note').textContent = trial && document.documentElement.hasAttribute('data-offline') ?
+      'Use the photo to enter scores by hand. Edits stay in this tab.' :
+      trial ? 'Edits stay in this tab and won’t affect your saved game.' :
+      'The scores match the photo. Team and player names are fictional.';
+    $('sample-tools').hidden = false;
+    const source = $('source-dialog');
+    const image = $('source-sheet');
+    $('view-sheet').onclick = () => {
+      if (!image.hasAttribute('src')) image.src = trial ? trialImage : '/assets/demo-ireland.jpg';
+      if (source.open) source.close();
+      else if (matchMedia('(min-width:1280px)').matches) source.show();
+      else source.showModal();
+    };
+    $('enlarge').onclick = () => {
+      const big = image.classList.toggle('big');
+      $('enlarge').setAttribute('aria-pressed',big);
+      $('enlarge').textContent = big ? 'Fit photo' : 'Zoom in';
+    };
+    source.addEventListener('keydown', event => {
+      if (event.key === 'Escape') source.close();
+    });
     save.querySelector('span').textContent = 'Save sample';
     return start(cached || window.demoGame());
   }
@@ -590,7 +624,9 @@ async function saveGame(recover) {
       }
     }
     try {
-      useStorage().setItem(storageKey, browserOnly ? JSON.stringify({...JSON.parse(snapshot),__browserOnly:true}) : snapshot);
+      const stored = trial ? JSON.stringify({game:JSON.parse(snapshot),image:trialImage}) :
+        browserOnly ? JSON.stringify({...JSON.parse(snapshot),__browserOnly:true}) : snapshot;
+      useStorage().setItem(storageKey, stored);
     } catch {
       if (demo || browserOnly) throw new Error('Browser storage unavailable');
       try { localStorage.removeItem(storageKey); } catch {}

@@ -4,56 +4,34 @@
   const form = $('analyse'), zone = $('dropzone'), picker = $('scoresheet-file');
   const submit = $('submit'), status = $('upload-status'), guide = $('guide');
   let file, previewURL, widget, token, busy = false, pending = 0, verification = false;
+  const params = new URLSearchParams(location.search);
+  const trial = params.get('demo') === '1';
+  const offline = document.documentElement.hasAttribute('data-offline');
+  let configured;
+  function showPicker() {
+    $('sample-entry').hidden = true;
+    $('photo-entry').hidden = false;
+    if (!offline) configured ??= configure();
+  }
+  if (trial) {
+    document.title = 'Try a sample game · Inkshot';
+    document.querySelector('.intro h1').textContent = 'Try your own photo';
+    document.querySelector('.intro p').textContent = 'Choose the format on your scoresheet. Your saved game won’t change.';
+    document.querySelector('.upload-more a').firstChild.textContent = 'Back to sample photo ';
+    form.elements.sheetVariant.value = 'ireland';
+    $('sample-entry').hidden = false;
+    $('photo-entry').hidden = true;
+    if (params.has('pick')) showPicker();
+  } else showPicker();
+  $('own-photo').onclick = () => picker.click();
+  if (offline) {
+    document.querySelector('.notice span').textContent = 'Offline preview. Your photo stays in this tab.';
+    submit.firstChild.textContent = 'Enter scores manually ';
+  }
   function report(message, error = false) {
     status.classList.toggle('error', error);
     status.textContent = message;
   }
-  // The display stays consistent with a demo edited in this tab.
-  let sample = window.demoGame();
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('scoresheetAnalyser:demo-v1'));
-    if(saved?.periodScoresTeamA && saved?.periodScoresTeamB) sample = saved;
-  } catch {}
-  drawBoard($('game'),sample);
-  for(const id of ['A','B']) {
-    const tr = $('summary').insertRow();
-    const name = document.createElement('th');
-    name.scope='row';
-    name.textContent=sample['team'+id+'Name'] || 'Team '+id;
-    tr.append(name);
-    for(const points of [...sample['periodScoresTeam'+id],sample['finalScoreTeam'+id]]) {
-      tr.insertCell().textContent = points;
-    }
-  }
-  // Keep each quarter's points in the table, with the running score above it.
-  const buttons = [...document.querySelectorAll('[data-period]')];
-  function period(index) {
-    const display = {...sample};
-    if(index < 5) {
-      for(const id of ['A','B']){
-        display['finalScoreTeam'+id]=sample['periodScoresTeam'+id]
-          .slice(0,index).reduce((total,n)=>total + Number(n||0),0);
-      }
-    }
-    buttons.forEach(button=>button.setAttribute('aria-pressed', Number(button.dataset.period)===index));
-    drawBoard($('game'),display);
-    $('game').querySelector('small').textContent=index === 5 ? 'Final' : 'End of Q'+index;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for(const score of $('game').querySelectorAll('[data-score]')) {
-        score.animate([{transform:'translateY(4px)',opacity:.55},{transform:'translateY(0)',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
-      }
-    }
-  }
-  buttons.forEach((button,i)=>{
-    button.onclick=()=>period(i+1);
-    button.onkeydown=event=>{
-      if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
-      event.preventDefault();
-      const next=buttons[(i+(event.key==='ArrowRight'?1:4))%5];
-      next.focus();
-      next.click();
-    };
-  });
   $('guide-link').onclick = () => guide.showModal();
   $('close').onclick = () => guide.close();
   $('use-example').onclick = async () => {
@@ -61,12 +39,12 @@
     if (busy) return;
     const request = ++pending;
     try {
-      const image = await fetch('/assets/demo-scoresheet.png');
+      const image = await fetch('/assets/demo-ireland.jpg');
       if (!image.ok) throw Error();
       const blob = await image.blob();
       if(request !== pending || busy) return;
-      form.elements.sheetVariant.value = 'fiba';
-      choose(new File([blob], 'Example FIBA sheet.png', {type:'image/png'}));
+      form.elements.sheetVariant.value = 'ireland';
+      choose(new File([blob], 'Basketball Ireland sample.jpg', {type:'image/jpeg'}), true);
     } catch { report('The example photo did not load. Try the sample game instead.',true); }
   };
 
@@ -146,10 +124,14 @@
 
 
   const allowed = /^image\/(jpeg|png|gif|webp)$/i;
-  async function choose(next) {
+  async function choose(next, example = false) {
     if (busy || !next) return;
+    showPicker();
     const current = ++pending;
-    submit.disabled = false;
+    file = null;
+    submit.disabled = true;
+    $('ready').hidden = true;
+    $('choose').hidden = false;
     if (!allowed.test(next.type)) {
       report('Choose a JPG, PNG, GIF or WebP image. Export HEIC photos as JPG first.',true);
       return;
@@ -167,10 +149,32 @@
       previewURL = URL.createObjectURL(next);
       $('preview').src = previewURL;
       $('filename').textContent = next.name;
+      // Recognise a downloaded copy by content, not filename. The sample has a local transcription.
+      // The historic file was a JPEG saved with a .png extension. Check both labels.
+      const sampleByteLength = 191013;
+      let localSample = example;
+      if (!localSample && next.size === sampleByteLength) {
+        try {
+          const ref = await fetch('/assets/demo-ireland.jpg');
+          const original = await ref.blob();
+          if (ref.ok && next.size === original.size) {
+            const bytes = new Uint8Array(await next.arrayBuffer());
+            const sampleBytes = new Uint8Array(await original.arrayBuffer());
+            localSample = bytes.every((v,i) => v === sampleBytes[i]);
+          }
+        } catch {}
+      }
+      if (current !== pending) return;
       $('choose').hidden = true;
       $('ready').hidden = false;
       file = next;
-      report('Analysing this photo replaces your last game. Export it first if needed.');
+      if (localSample) form.elements.sheetVariant.value = 'ireland';
+      submit.dataset.sample = localSample ? '1' : '0';
+      submit.firstChild.textContent = localSample ? 'Use sample photo ' : offline ? 'Enter scores manually ' : 'Analyse scoresheet ';
+      report(localSample ? 'Open the sample transcription without sending a photo.' :
+        offline ? 'Use the photo as a reference. Automatic analysis is available in the full app.' :
+        trial ? 'Analysis sends this photo to Groq. The result stays separate from your saved game.' :
+        'Analysing this photo replaces your last game. Export it first if needed.');
       submit.disabled = false;
       submit.focus({preventScroll:true});
     } catch {
@@ -219,10 +223,36 @@
       document.head.append(script);
     } catch { report('Could not reach the server. Refresh the page or try the sample game.',true); }
   }
-  const configured = configure();
+  // Keep each practice draft separate from the original example and the regular game.
+  async function openTrial(image, data) {
+    const encoded = await new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(image);
+    });
+    const key = 'scoresheetAnalyser:trial';
+    try {
+      sessionStorage.setItem(key, JSON.stringify({game:data, image:encoded}));
+    } catch {
+      report('This tab could not hold the photo. Try a smaller image or enable session storage.',true);
+      return;
+    }
+    location.assign('/review.html?demo=1&photo=1');
+  }
+  $('sample-entry').ondragover = event => { event.preventDefault(); $('sample-entry').classList.add('drag'); };
+  $('sample-entry').ondragleave = event => {
+    if (!$('sample-entry').contains(event.relatedTarget)) $('sample-entry').classList.remove('drag');
+  };
+  $('sample-entry').ondrop = event => {
+    $('sample-entry').classList.remove('drag');
+    showPicker();
+    zone.ondrop(event);
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (!file || busy || submit.disabled) return;
+    if (submit.dataset.sample === '1') return location.assign('/review.html?demo=1');
     busy = true;
     const variant = form.elements.sheetVariant.value;
     const lock = yes => {
@@ -232,11 +262,17 @@
     lock(true);
     let sent = false;
     try {
+      if (offline) {
+        report('Preparing your photo…');
+        return await openTrial(await compressImageForUpload(file), {sheetVariant:variant});
+      }
       await configured;
       if(verification && !token) return report('Complete the verification below the photo, then try again.',true);
       report('Preparing photo…');
       const payload = new FormData();
-      payload.append('scoresheet',await compressImageForUpload(file));
+      const image = await compressImageForUpload(file);
+      payload.append('scoresheet',image);
+      if (trial) payload.append('sample','1');
       payload.append('sheetVariant',variant);
       if(token) payload.append('cf-turnstile-response',token);
       report('Reading your scoresheet. Keep this tab open…');
@@ -258,6 +294,7 @@
         }
         return;
       }
+      if (trial) return await openTrial(image, result.data);
       let url='/review.html';
       const browserOnly = result.persisted === false;
       try {

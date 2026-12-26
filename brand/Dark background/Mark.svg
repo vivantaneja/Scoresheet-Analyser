@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Inkshot</title>
+  <circle cx="19" cy="14" r="11" fill="#ff8256"/>
+  <path d="M0 29H12A20 20 0 0 0 16.7740 41.9680L46 3H61L26.9802 48.3598A20 20 0 0 0 52 29H64A32 32 0 0 1 0 29Z" fill="#fbf8ec"/>
+</svg>

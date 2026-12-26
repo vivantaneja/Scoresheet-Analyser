@@ -1,9 +1,31 @@
-# Scoresheet Analyser
+# Inkshot
 
-The upload and review screens share the typography and score strip of a basketball broadcast. A league administrator at a bright desk can inspect the score against the sheet before editing any fields. Put the layout choice and photo control first. Show a real, interactive example in the other column. Give review tables the full width when editing.
+Inkshot takes its name from the scorer’s pen and the shot that earned the points.
 
-Use Public Sans for the working UI and Barlow Condensed for match figures. Keep score columns tabular, with ink #13233c, slate #52627b, white paper, light grey #fafbfc and blue #204fcf for selected controls. Reserve the saturated team colours and court linework for the score. Always label teams and errors in words. Use consistent line icons and a distinct focus outline.
+## Welcome
 
-Keep the page within 1200px. Collapse to a single reading order on narrow screens. The selected photo replaces the picker in place, so the image can be checked before upload. Keep the sample visibly labelled and isolated from stored games. Respect reduced motion.
+Use the quiet layout of Oftly and the centred narrative of Weft. The home page has a wordmark, a link to the current game, a short description and a direct path to upload. The sample starts with the original Basketball Ireland photo and an option to upload a different one.
 
-Use a compact top bar with a local light, dark or system appearance preference. Let the thin central rule separate the upload from the sample on desktop. Keep the image control and scoreboard steady as their contents change. Selecting a quarter updates the score above the table and leaves all four splits readable. Put help in a disclosure. Reader motion preferences take priority.
+The sample shows Poolbeg Pilots and Smithfield Swifts. Team and player names are fictional. Preserve the original photo unchanged and keep the 19–15 result and period splits in the demo.
+
+The photograph of an outdoor court frames a working example. Start with a handwritten extract of the sample scoresheet. Let the visitor reveal the digital score, select quarters, switch to a chart and open the editable game. Both views read from the same tab-scoped sample. Never present a sample as a user’s own game. Keep the main actions above the photograph.
+
+## Logo
+
+The mark pairs the three scoring signs the analyser reads. A free throw is a dot, a two is a slash and a three is circled. Opening the circle at the top turns it into a hoop. The slash meets the hoop to form a check mark for review.
+
+Use the 64-unit drawing in `assets/mark.svg` for both the home link and the favicon. At 16 pixels, a one-pixel gap separates the ball from the slash and hoop. The wordmark uses Bricolage Grotesque at weight 680.
+
+## Visual language
+
+Set the wordmark and headings in Bricolage Grotesque and the controls and body in Atkinson Hyperlegible. Draw handwriting in blue ink with single-stroke SVG paths. Scrolling writes the date, competition, team names and scores, then circles the higher total. Keep every value readable without motion. Use Caveat as the fallback for unsupported handwriting. Keep page headings medium weight. Use deep green ink #18382f on warm off-white #fbfaf5. The accent #dc542e comes from the painted key on the court. Use green and orange with names and values to identify the teams. Use a blue focus ring. Use a one-click light and dark switch and remember the choice. Respect reduced motion and retain keyboard access to the sample.
+
+## Upload and review
+
+Keep upload in one narrow column with the two paper formats, image picker, photo guide and confirmation. Show the selected photo and explain replacement of the previous game before uploading. Always mention Groq.
+
+Give the review tables the full width. Pair the scoreboard with editable scores and a read-only cumulative view. Warn in words when the numbers disagree. Use named teams and an amber highlight. Keep the two teams side by side on desktop and stack them on small screens. Show the roster as two labelled rows per player on a phone.
+
+## Privacy
+
+Keep the policy in one readable column. On wide screens provide a linked index alongside it.

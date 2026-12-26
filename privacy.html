@@ -3,78 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy – Scoresheet Analyser</title>
-  <link rel="icon" href="/assets/mark.svg">
+  <title>Privacy Policy – Inkshot</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
-  <style>
-    main.policy{max-width:790px;margin:36px auto;padding:36px clamp(20px,5vw,56px);border-radius:14px;background:var(--paper);border:1px solid var(--line);overflow-wrap:anywhere}
-    .policy .meta,.site-footer{color:var(--sub);font-size:.88rem}
-    .policy h2{margin:1.9em 0 .55em;font-size:1.22rem}
-    .policy p,.policy li{margin-top:.6em;line-height:1.7;color:var(--ink)}
-    .policy ul{padding-left:1.25rem}
-    .site-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:790px;margin:0 auto 42px}
-  </style>
+  <link rel="stylesheet" href="/assets/privacy.css">
 </head>
 <body>
-  <header class="mast"><div class="shell mast-in">
-    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="36" height="36">Scoresheet Analyser</a>
+  <header class="mast shell">
+    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="32" height="32">Inkshot</a>
     <nav aria-label="Main">
-      <a href="/">Upload</a>
+      <a href="/upload.html">Upload</a>
       <a href="/review.html">Review</a>
       <a href="/privacy.html" aria-current="page">Privacy</a>
-      <label class="appearance" title="Appearance">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 3.3a8.7 8.7 0 0 0 0 17.4Z" fill="currentColor" stroke="none"/></svg>
-        <select id="appearance" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
-      </label>
     </nav>
-  </div></header>
+    <button type="button" class="appearance" id="appearance" aria-label="Switch to dark mode">
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.1A9 9 0 1 1 10.8 3a7 7 0 1 0 10.1 10.1Z"/></svg>
+    </button>
+  </header>
   <div class="shell">
     <main class="policy">
+      <aside aria-label="Policy contents">
+        <details open>
+          <summary>On this page</summary>
+          <a href="#section-1">Who we are</a>
+          <a href="#section-2">What the Service does</a>
+          <a href="#section-3">Data handled</a>
+          <a href="#section-4">Legal basis (EEA/UK users)</a>
+          <a href="#section-5">How the data is used</a>
+          <a href="#section-6">Categories of recipients</a>
+          <a href="#section-7">International transfers</a>
+          <a href="#section-8">Retention</a>
+          <a href="#section-9">Your choices and rights</a>
+          <a href="#section-10">Children</a>
+          <a href="#section-11">Security</a>
+          <a href="#section-12">Responsible use</a>
+          <a href="#section-13">Changes</a>
+          <a href="#section-14">Contact</a>
+        </details>
+      </aside>
+      <article>
       <h1>Privacy Policy</h1>
-      <p class="meta">Last updated 25 December 2026</p>
+      <p class="meta">Last updated 26 December 2026</p>
 
-      <h2>1. Who we are</h2>
+      <h2 id="section-1">1. Who we are</h2>
       <p>
-        Scoresheet Analyser (&ldquo;the Service&rdquo;) is operated by
+        Inkshot (&ldquo;the Service&rdquo;) is operated by
         <strong>Vivan Taneja</strong>, an individual (&ldquo;I&rdquo;, &ldquo;me&rdquo;).
         It is hosted at
         <a href="https://scoresheet-analyser.vivantaneja.com/">https://scoresheet-analyser.vivantaneja.com/</a>.
       </p>
       <p>Contact: <a href="mailto:vivan@vivantaneja.com">vivan@vivantaneja.com</a>.</p>
 
-      <h2>2. What the Service does</h2>
+      <h2 id="section-2">2. What the Service does</h2>
       <p>
-        You upload a photo of a basketball scoresheet. The image is sent to a
-        third-party AI vision provider (Groq) to extract match data, which is then shown in
-        your browser so you can review and edit it.
+        When you confirm analysis, Inkshot sends a Base64-encoded copy of your basketball
+        scoresheet image to Groq, a third-party AI inference provider. The request includes
+        extraction instructions tailored to the scoresheet format you selected. A multimodal
+        model interprets the printed layout and handwritten entries and returns match data
+        in structured JSON format.
+      </p>
+      <p>
+        Inkshot parses and normalises the response into an editable match record.
+        In your browser, Inkshot checks each team’s recorded final score against the sum
+        of individual player points and, separately, against the combined score across
+        all quarters and overtime periods. You can review flagged discrepancies
+        and correct transcription errors.
       </p>
 
-      <h2>3. Data handled</h2>
+      <h2 id="section-3">3. Data handled</h2>
       <ul>
         <li><strong>Uploaded scoresheet images.</strong> Held briefly on the server only for the time needed to request extraction from the AI provider, then deleted.</li>
         <li><strong>Extracted match data.</strong> Text fields such as team names, player names and jersey numbers, fouls, scores, referees, competition name, date/time, place. Saved against your anonymous session (see &sect;4) for review and editing.</li>
         <li><strong>Anonymous session cookie.</strong> An httpOnly cookie (<code>sa_session</code>) containing a signed random identifier. It is used only to keep your data separate from other visitors&rsquo;. No name, email, or login.</li>
         <li><strong>Technical data.</strong> IP address and basic request metadata used for rate limits, abuse prevention, and short-term server logs.</li>
-        <li><strong>Browser local storage.</strong> This browser keeps the latest game for review and remembers your appearance setting. When the session database is unavailable, games labelled as browser-only are saved locally. Photo analysis still sends an image to Groq. Sample edits stay in the current tab.</li>
+        <li><strong>Browser local storage.</strong> This browser keeps the latest game for review and remembers your appearance setting. When the session database is unavailable, games labelled as browser-only are saved locally. Photo analysis still sends an image to Groq. Sample edits and a copy of any photo you try in the sample game stay in this tab’s session storage. Using the provided sample skips cloud analysis. If you analyse your own photo in the sample game, we send it to Groq and keep your regular saved game unchanged.</li>
       </ul>
       <p>I do not create accounts, ask for your email, run advertising, or sell data.</p>
 
-      <h2>4. Legal basis (EEA/UK users)</h2>
+      <h2 id="section-4">4. Legal basis (EEA/UK users)</h2>
       <p>Where GDPR/UK GDPR applies, I rely on:</p>
       <ul>
         <li><strong>Legitimate interests</strong> to operate the Service, prevent abuse, and keep it available (rate limiting, logs).</li>
         <li><strong>Your consent</strong> (by uploading) to process the image and extracted data for the purposes described above.</li>
       </ul>
 
-      <h2>5. How the data is used</h2>
+      <h2 id="section-5">5. How the data is used</h2>
       <ul>
         <li>Perform the scoresheet extraction you request.</li>
         <li>Store and display your extracted JSON so you can review and edit it.</li>
         <li>Protect the Service (rate limits, error logs).</li>
       </ul>
 
-      <h2>6. Categories of recipients</h2>
+      <h2 id="section-6">6. Categories of recipients</h2>
       <p>
         I use a small number of third-party service providers (&ldquo;processors&rdquo;)
         solely to operate the Service. I do not sell or share personal data for
@@ -90,7 +112,7 @@
         <a href="mailto:vivan@vivantaneja.com">vivan@vivantaneja.com</a>.
       </p>
 
-      <h2>7. International transfers</h2>
+      <h2 id="section-7">7. International transfers</h2>
       <p>
         Processors may be located in countries outside your own, including the
         <strong>United States</strong>. By using the Service you understand that your
@@ -99,14 +121,14 @@
         data-processing terms and standard contractual clauses).
       </p>
 
-      <h2>8. Retention</h2>
+      <h2 id="section-8">8. Retention</h2>
       <ul>
         <li><strong>Uploaded images:</strong> deleted from the server immediately after extraction (or on failure).</li>
         <li><strong>Extracted match JSON:</strong> the latest game is kept under your session identifier. Clearing browser data removes the local copy and disconnects the browser from that session. It does not delete the server copy. You can request deletion by email.</li>
         <li><strong>Rate-limit counters and server logs:</strong> kept short-term for operations and abuse handling.</li>
       </ul>
 
-      <h2>9. Your choices and rights</h2>
+      <h2 id="section-9">9. Your choices and rights</h2>
       <ul>
         <li><strong>Clear your data:</strong> clear cookies and local storage to remove the browser copy. Email me to request removal of the server copy.</li>
         <li><strong>Access / correction / deletion:</strong> email <a href="mailto:vivan@vivantaneja.com">vivan@vivantaneja.com</a>. Include the approximate time of use. Never share your session cookie.</li>
@@ -114,41 +136,42 @@
         <li><strong>California users:</strong> CCPA/CPRA rights of access, deletion, and opt-out of &ldquo;sharing&rdquo; &mdash; I do not sell or &ldquo;share&rdquo; personal data as defined.</li>
       </ul>
 
-      <h2>10. Children</h2>
+      <h2 id="section-10">10. Children</h2>
       <p>
         The Service is not directed to children under <strong>13</strong>. Do not
         upload sheets that identify minors unless you have the right to do so and
         accept responsibility for that content.
       </p>
 
-      <h2>11. Security</h2>
+      <h2 id="section-11">11. Security</h2>
       <p>
         The Service uses HTTPS, httpOnly signed session cookies, per-user isolation,
         and rate limits. No online service is perfectly secure; use the Service at
         your own risk.
       </p>
 
-      <h2>12. Responsible use</h2>
+      <h2 id="section-12">12. Responsible use</h2>
       <p>
         Do not upload scoresheets you are not allowed to share. Where sheets contain
         personal data of others (players, referees, etc.), you confirm you have
         authority to upload and process that data for the purposes above.
       </p>
 
-      <h2>13. Changes</h2>
+      <h2 id="section-13">13. Changes</h2>
       <p>
         This policy may be updated. Material changes will be reflected by a new
         &ldquo;Last updated&rdquo; date. Continued use after an update means you
         accept the new version.
       </p>
 
-      <h2>14. Contact</h2>
+      <h2 id="section-14">14. Contact</h2>
       <p>Questions or requests: <a href="mailto:vivan@vivantaneja.com">vivan@vivantaneja.com</a>.</p>
+      </article>
     </main>
 
     <footer class="site-footer">
       <span>&copy; Vivan Taneja</span>
-      <span><a href="/">Upload</a> &middot; <a href="/review.html">Review</a> &middot; <a href="/privacy.html">Privacy</a></span>
+      <span><a href="/upload.html">Upload</a> &middot; <a href="/review.html">Review</a> &middot; <a href="/privacy.html">Privacy</a></span>
     </footer>
   </div>
 </body>

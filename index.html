@@ -3,88 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Scoresheet Analyser · Basketball</title>
+  <title>Inkshot · Basketball scoresheets</title>
   <meta name="description" content="Turn a Basketball Ireland or FIBA scoresheet into editable game stats. Check the score, review player totals and export a CSV.">
-  <link rel="icon" href="/assets/mark.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
-  <link rel="stylesheet" href="/assets/upload.css">
+  <link rel="stylesheet" href="/assets/welcome.css">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bricolage-grotesque.woff2" crossorigin>
   <script defer src="/assets/board.js"></script>
-  <script defer src="/assets/upload.js"></script>
+  <script defer src="/assets/pen.js"></script>
+  <script defer src="/assets/welcome.js"></script>
 </head>
-<body>
-  <header class="mast"><div class="shell mast-in">
-    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="36" height="36">Scoresheet Analyser</a>
-    <nav aria-label="Main">
-      <a href="/" aria-current="page">Upload</a>
-      <a href="/review.html">Review</a>
-      <a href="/privacy.html">Privacy</a>
-      <label class="appearance" title="Appearance">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 3.3a8.7 8.7 0 0 0 0 17.4Z" fill="currentColor" stroke="none"/></svg>
-        <select id="appearance" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
-      </label>
-    </nav>
-  </div></header>
-  <main class="shell landing">
-    <section class="intro" aria-labelledby="heading">
-      <h1 id="heading">Analyse a scoresheet</h1>
-      <button class="guide-link" id="guide-link" aria-haspopup="dialog"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Photo guide</button>
+<body class="welcome">
+  <header class="mast shell">
+    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="32" height="32">Inkshot</a>
+    <a class="return" href="/review.html">Review game <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    <button type="button" class="appearance" id="appearance" aria-label="Switch to dark mode">
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.1A9 9 0 1 1 10.8 3a7 7 0 1 0 10.1 10.1Z"/></svg>
+    </button>
+  </header>
+  <main class="shell">
+    <section class="opening" aria-labelledby="headline">
+      <h1 id="headline">From scoresheet<br> to box score.</h1>
+      <p>Turn a photo of a handwritten basketball scoresheet into editable player stats and quarter scores.</p>
+      <div class="actions">
+        <a class="btn primary" id="start" href="/upload.html">Upload a scoresheet <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a class="try" href="/upload.html?demo=1">Try a sample game <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </div>
     </section>
-    <div class="layout">
-      <form id="analyse" class="surface input-panel">
-        <fieldset id="layouts">
-          <legend>Scoresheet format</legend>
-          <div class="layouts">
-            <label><input type="radio" name="sheetVariant" value="ireland" checked>
-              <svg viewBox="0 0 30 21" aria-hidden="true"><rect x="1" y="1" width="28" height="19" rx="2" fill="white" stroke="#bdcadd"/><path d="M3 1h7v19H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2" fill="#11845c"/><path d="M20 1h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7Z" fill="#ff862e"/></svg>
-              <span>Basketball Ireland</span>
-            </label>
-            <label><input type="radio" name="sheetVariant" value="fiba">
-              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M3 9h18M3 15h18"/></svg>
-              <span>FIBA</span>
-            </label>
+
+    <section class="court" aria-label="Interactive example">
+      <img class="ground" src="/assets/open-court.webp" alt="" fetchpriority="high" width="2048" height="770">
+      <div class="example">
+        <div class="slip" id="slip">
+          <div class="print-head">
+            <h2>Scoresheet</h2>
+            <span id="sheet-date"></span>
           </div>
-        </fieldset>
-        <div id="dropzone">
-          <input type="file" id="scoresheet-file" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp" hidden>
-          <button type="button" id="choose" aria-describedby="types">
-            <img src="/assets/sheet.svg" width="118" height="90" alt="">
-            <strong>Drop or paste a photo</strong>
-            <span id="types">JPG, PNG, GIF or WebP</span>
-            <span class="btn primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Choose image</span>
-          </button>
-          <div id="ready" hidden>
-            <img id="preview" src="/assets/sheet.svg" alt="Selected scoresheet">
-            <strong id="filename"></strong>
-            <button id="change" type="button" class="btn">Change image</button>
-            <button id="submit" class="btn primary" type="submit">Analyse scoresheet <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          <p class="competition">Competition <span id="competition"></span></p>
+          <table aria-label="Handwritten points by quarter" class="hand">
+            <thead><tr><th>Team</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Final</th></tr></thead>
+            <tbody id="ink"></tbody>
+          </table>
+        </div>
+        <button id="reveal" type="button" class="switch-side" aria-controls="result">Show box score <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        <div class="result" id="result" tabindex="-1" role="region" aria-label="Sample box score" hidden>
+          <div id="game" class="board-host" aria-live="polite" aria-atomic="true"></div>
+          <div class="stat-heading">
+            <h3>Points by quarter</h3>
+            <div class="switch" role="group" aria-label="Points display">
+              <button type="button" id="table-view" aria-pressed="true" aria-label="Show table" title="Show table"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></svg></button>
+              <button type="button" id="chart-view" aria-pressed="false" aria-label="Show chart" title="Show chart"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M6 16V9m6 7V4m6 12v-5"/></svg></button>
+            </div>
+          </div>
+          <div class="breakdown">
+            <table class="lines" aria-label="Sample game points by quarter">
+              <thead><tr>
+                <th scope="col">Team</th>
+                <th scope="col"><button type="button" data-period="1" aria-pressed="false" aria-label="Show score after quarter 1">Q1</button></th>
+                <th scope="col"><button type="button" data-period="2" aria-pressed="false" aria-label="Show score after quarter 2">Q2</button></th>
+                <th scope="col"><button type="button" data-period="3" aria-pressed="false" aria-label="Show score after quarter 3">Q3</button></th>
+                <th scope="col"><button type="button" data-period="4" aria-pressed="false" aria-label="Show score after quarter 4">Q4</button></th>
+                <th scope="col"><button type="button" data-period="5" aria-pressed="true" aria-label="Show final score">Final</button></th>
+              </tr></thead>
+              <tbody id="summary"></tbody>
+            </table>
+            <div id="chart" hidden></div>
+          </div>
+          <div class="example-links">
+            <button id="reset" type="button" aria-controls="slip"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></svg> Scoresheet</button>
+            <a href="/review.html?demo=1" id="demo">Edit sample <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
           </div>
         </div>
-        <div id="turnstile-wrap" hidden></div>
-        <div id="upload-status" role="status" aria-live="polite"></div>
-        <p class="notice"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Only share photos you have permission to send to <a href="/privacy.html">Groq</a>.</span></p>
-      </form>
-      <section class="surface sample" aria-labelledby="sample-heading">
-        <h2 id="sample-heading">Sample game</h2>
-        <div id="game" aria-live="polite"></div>
-        <table class="lines" aria-label="Sample game points by quarter">
-          <thead><tr><th>Team</th><th><button type="button" data-period="1" aria-pressed="false" aria-label="Show score after quarter 1">Q1</button></th><th><button type="button" data-period="2" aria-pressed="false" aria-label="Show score after quarter 2">Q2</button></th><th><button type="button" data-period="3" aria-pressed="false" aria-label="Show score after quarter 3">Q3</button></th><th><button type="button" data-period="4" aria-pressed="false" aria-label="Show score after quarter 4">Q4</button></th><th><button type="button" data-period="5" aria-pressed="true" aria-label="Show final score">Final</button></th></tr></thead>
-          <tbody id="summary"></tbody>
-        </table>
-        <a href="/review.html?demo=1" id="demo" class="btn">Review sample game <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-      </section>
-    </div>
-    <footer class="fine"><details><summary>How does it work?</summary><p>Choose your form and check the photo before sending it. Groq reads the handwriting and returns a draft. Compare scores and rosters with the sheet, correct any mistakes and export a CSV. Only the latest game is kept for this browser.</p></details></footer>
+      </div>
+    </section>
+
+    <section class="explainer" aria-labelledby="about">
+      <h2 id="about">How it works</h2>
+      <div>
+        <details open>
+          <summary>Which scoresheets can I use?</summary>
+          <p>Use a Basketball Ireland or FIBA scoresheet. Lay it flat and take a photo from above, with all four corners in view. You can check the photo before sending it.</p>
+        </details>
+        <details>
+          <summary>What if the handwriting is hard to read?</summary>
+          <p>You can correct the draft against the paper sheet. If player points or quarter scores don’t add up to the final score, the review page flags the difference for each team.</p>
+        </details>
+        <details>
+          <summary>Can I export the game?</summary>
+          <p>Choose <strong>Export CSV</strong> in Review to download a spreadsheet of team scores, player points, shots made and fouls. Export each game before uploading the next one.</p>
+        </details>
+        <details>
+          <summary>Where does my photo go?</summary>
+          <p>When you confirm, the app sends the photo to Groq to read the handwriting. Only upload a sheet you have permission to share. The app keeps the latest game for your browser. <a href="/privacy.html">Read the privacy policy</a>.</p>
+        </details>
+      </div>
+    </section>
   </main>
-  <dialog id="guide" aria-labelledby="guide-title">
-    <div class="guide-title"><h2 id="guide-title">Photo guide</h2><button type="button" aria-label="Close photo guide" id="close"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-    <div class="guide-body">
-      <a href="/assets/demo-scoresheet.png" target="_blank" rel="noopener"><img src="/assets/demo-scoresheet.png" loading="lazy" alt="Open the full example FIBA sheet"></a>
-      <div><h3>Include all four corners</h3><p>Lay the sheet flat. Hold the camera directly above it and fill the frame.</p>
-      <h3>Keep the handwriting sharp</h3><p>Use even light and avoid glare. Check the smallest marks before uploading.</p>
-      <h3>Match the form</h3><p>Choose Basketball Ireland for domestic sheets or FIBA for international forms. Large images are resized automatically.</p>
-      <button id="use-example" class="btn" type="button">Use example photo</button></div>
-    </div>
-  </dialog>
+  <footer class="shell end">
+    <a href="/privacy.html">Privacy</a>
+    <a href="/upload.html">Upload a scoresheet <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+  </footer>
 </body>
 </html>

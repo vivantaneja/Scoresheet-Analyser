@@ -1,8 +1,8 @@
-# Scoresheet Analyser
+# Inkshot
 
 Web app for uploading basketball scoresheet **images** (JPEG/PNG/GIF/WebP), extracting structured match data with **Groq vision**, and reviewing or editing the result in the browser.
 
-[Open the sample game](https://scoresheet-analyser.vivantaneja.com/review.html?demo=1) to check rosters, edit player points and export a CSV without uploading a photo. Sample edits stay in the current browser tab.
+[Open the sample game](https://scoresheet-analyser.vivantaneja.com/upload.html?demo=1) to use the original Basketball Ireland photo or try an image of your own. The built-in game opens from a transcription. A personal photo requires confirmation before cloud analysis. Sample results and edits stay in the current tab and leave the regular game untouched.
 
 If the session database is unreachable, the editor offers a browser-only game and labels local saves. When storage returns, use **Save to server** on that draft. The app asks before replacing a different game. Export a CSV before clearing browser data or working on another game. The sample always stays separate.
 

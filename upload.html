@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Upload · Inkshot</title>
+  <meta name="description" content="Turn a Basketball Ireland or FIBA scoresheet into editable game stats. Check the score, review player totals and export a CSV.">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <script src="/assets/appearance.js"></script>
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/upload.css">
+  <script defer src="/assets/upload.js"></script>
+</head>
+<body>
+  <header class="mast shell">
+    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="32" height="32">Inkshot</a>
+    <nav aria-label="Main">
+      <a href="/upload.html" aria-current="page">Upload</a>
+      <a href="/review.html">Review</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+    <button type="button" class="appearance" id="appearance" aria-label="Switch to dark mode">
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.1A9 9 0 1 1 10.8 3a7 7 0 1 0 10.1 10.1Z"/></svg>
+    </button>
+  </header>
+  <main class="upload-page shell">
+    <section id="sample-entry" hidden aria-labelledby="sample-heading">
+      <div class="sample-copy">
+        <h1 id="sample-heading">Try a sample game</h1>
+        <p class="matchup">Poolbeg Pilots vs Smithfield Swifts</p>
+        <p>The scores come from this Basketball Ireland photo. The Dublin teams and player names are fictional.</p>
+        <div class="sample-actions">
+          <a class="btn primary" href="/review.html?demo=1">Use sample photo <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <button class="btn" id="own-photo" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Upload my photo</button>
+        </div>
+        <p class="sample-note">Your saved game stays untouched.</p>
+      </div>
+      <figure class="sample-original">
+        <img src="/assets/demo-ireland.jpg" loading="lazy" alt="Original handwritten Basketball Ireland scoresheet with a final score of 19 to 15" width="776" height="1024">
+        <figcaption><a href="/assets/demo-ireland.jpg" download="Inkshot sample.jpg">Download sample photo</a></figcaption>
+      </figure>
+    </section>
+    <div id="photo-entry">
+    <div class="intro">
+      <h1>Upload a scoresheet</h1>
+      <p>Choose the format that matches your paper sheet.</p>
+    </div>
+      <form id="analyse" class="input-panel">
+        <fieldset id="layouts">
+          <legend>Scoresheet format</legend>
+          <div class="layouts">
+            <label><input type="radio" name="sheetVariant" value="ireland" checked>
+              <svg viewBox="0 0 30 21" aria-hidden="true"><rect x="1" y="1" width="28" height="19" rx="2" fill="white" stroke="#bdcadd"/><path d="M3 1h7v19H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2" fill="#11845c"/><path d="M20 1h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7Z" fill="#ff862e"/></svg>
+              <span>Basketball Ireland</span>
+            </label>
+            <label><input type="radio" name="sheetVariant" value="fiba">
+              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M3 9h18M3 15h18"/></svg>
+              <span>FIBA</span>
+            </label>
+          </div>
+        </fieldset>
+        <div id="dropzone">
+          <input type="file" id="scoresheet-file" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp" hidden>
+          <button type="button" id="choose" aria-describedby="types">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8V5q0-1 1-1h3m8 0h3q1 0 1 1v3m0 8v3q0 1-1 1h-3m-8 0H5q-1 0-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx=".8"/><path d="M10 10h4m-4 2h4m-4 2h2"/></svg>
+            <strong>Drop or paste a photo here</strong>
+            <span id="types">JPG, PNG, GIF or WebP <span aria-hidden="true">·</span> Up to 32 MB</span>
+            <span class="btn primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Choose image</span>
+          </button>
+          <div id="ready" hidden>
+            <img id="preview" src="/assets/sheet.svg" alt="Selected scoresheet">
+            <strong id="filename"></strong>
+            <button id="change" type="button" class="btn">Change image</button>
+            <button id="submit" class="btn primary" type="submit">Analyse scoresheet <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div id="turnstile-wrap" hidden></div>
+        <div id="upload-status" role="status" aria-live="polite"></div>
+        <p class="notice"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v5C3.5 16 7.3 19.8 12 22c4.7-2.2 8.5-6 8.5-11.5v-5ZM8.7 12l2.2 2.2 4.6-4.6"/></svg><span>Only send photos to <a href="/privacy.html">Groq</a> with permission.</span></p>
+      </form>
+    <div class="upload-more">
+      <button type="button" class="guide-link" id="guide-link" aria-haspopup="dialog"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Photo guide</button>
+      <a href="/upload.html?demo=1">Try a sample game <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+
+    </div>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-title"><h2 id="guide-title">Photo guide</h2><button type="button" aria-label="Close photo guide" id="close"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <div class="guide-body">
+      <a href="/assets/demo-ireland.jpg" target="_blank" rel="noopener"><img src="/assets/demo-ireland.jpg" loading="lazy" alt="Open the original Basketball Ireland scoresheet"></a>
+      <div><h3>Include all four corners</h3><p>Lay the sheet flat. Hold the camera directly above it and fill the frame.</p>
+      <h3>Keep the handwriting sharp</h3><p>Use even light and avoid glare. Check the smallest marks before uploading.</p>
+      <h3>Match the form</h3><p>Choose Basketball Ireland for domestic sheets or FIBA for international forms. Large images are resized automatically.</p>
+      <button id="use-example" class="btn" type="button">Preview example photo</button></div>
+    </div>
+  </dialog>
+</body>
+</html>

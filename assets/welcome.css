@@ -1,0 +1,247 @@
+@font-face {
+  font-family:"Caveat";
+  src:url("fonts/Caveat-700-latin.woff2") format("woff2");
+  font-weight:700;
+  font-display:swap;
+}
+.welcome .shell {max-width:1040px}
+.welcome .mast {padding-inline:12px 0;gap:18px}
+.welcome .mast .return {margin-left:auto}
+.welcome .mast .appearance {margin-left:0}
+.return,.try,.example-links>*,.end a,.switch-side {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:44px;padding:0;background:none;border:0;text-decoration:none;
+}
+.return:hover,.try:hover,.example-links>*:hover,.end a:hover,.switch-side:hover {
+  text-decoration:underline;text-underline-offset:4px;
+}
+.opening {text-align:center;padding:48px 10px 41px}
+.opening h1 {
+  font:550 clamp(3.25rem,6.1vw,4.85rem)/.99 var(--display);
+  letter-spacing:-.029em;
+}
+.opening p {
+  font-size:1.15rem;color:var(--sub);line-height:1.48;max-width:49ch;
+  margin:20px auto 0;text-wrap:balance;
+}
+.actions {display:flex;justify-content:center;align-items:center;gap:26px;margin-top:25px}
+.actions .primary {padding:13px 20px;gap:14px;min-height:48px}
+.try {gap:5px}
+.try svg {width:16px;height:16px}
+.actions svg,.return svg,.switch-side svg {transition:transform .22s ease-out}
+.primary:hover svg,.return:hover svg,.switch-side:hover svg {transform:translateX(3px)}
+.try:hover svg {transform:translate(2px,-2px)}
+
+/* The print and digital views share one spot on the court. */
+.court {
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  background:#173b2b;min-height:390px;scroll-margin-block:20px;
+}
+.ground {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.example {position:relative;isolation:isolate;width:min(100% - 40px,496px);padding-block:28px;display:grid;justify-items:center}
+.slip {
+  position:relative;isolation:isolate;transform:rotate(-3.5deg);width:94%;
+  padding:24px 27px 29px;background-color:#fffcf0;color:#263b35;
+  box-shadow:0 3px 4px #03150d38,0 17px 33px #0a1a1261;
+  font:400 .83rem/1.35 "Atkinson",sans-serif;
+}
+.slip::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(92deg,#80671b0d,transparent 31%,#816b3020 49.7%,#fffdfa 50.3%,transparent 53%);
+}
+.print-head,.competition,.stat-heading,.example-links,.legend {display:flex;align-items:center;gap:12px}
+.print-head,.stat-heading,.example-links {justify-content:space-between}
+.print-head #sheet-date {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.print-head {border-bottom:2px solid;padding-bottom:9px}
+.print-head h2 {font-size:1.28rem;line-height:1.1;letter-spacing:-.025em;font-weight:650}
+.competition {margin:7px 0 10px}
+.competition #competition,.hand tbody {
+  font:700 1.49rem/1.18 "Caveat",cursive;color:#234682;font-variant-numeric:normal;
+}
+.competition #competition {
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  flex:1;border-bottom:1px solid #79837a;padding-left:8px;
+}
+.hand {width:100%;table-layout:fixed;text-align:center;border-collapse:collapse}
+.hand th,.hand td {border:1px solid #68756a;padding:2px}
+.hand thead th {font-size:.8rem;line-height:1.6;font-weight:400}
+.hand th:first-child {width:42%;padding-left:7px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hand td,.hand tbody th {height:36px}
+.hand tbody tr:nth-child(2) {color:#183c78}
+.hand .winner {position:relative}
+.pen-value {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.pen-script,.pen-ring {display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.2}
+.pen-script {height:1.14em;max-width:100%;width:auto}
+.hand td .pen-script {margin-inline:auto}
+.hand th .pen-script {max-width:100%;height:1.13em}
+.print-head #sheet-date {font:700 1.23rem/1 "Caveat",cursive;color:#234682}
+.print-head .pen-script {height:1.05em}
+.pen-ring {position:absolute;inset:1% -2%;width:104%;height:99%;color:#c04428;stroke-width:2.5;pointer-events:none}
+@media print {
+  .slip path {visibility:visible!important;stroke-dasharray:none!important}
+}
+.switch-side::before {content:"";position:absolute;inset:0;z-index:1}
+.switch-side {margin-top:28px;color:#fffdf1;font-weight:700;text-shadow:0 1px 4px #102416}
+.court :focus-visible {outline-color:#ec962a}
+.result {
+  width:100%;padding:15px 24px 10px;border-radius:8px;
+  background:var(--paper);box-shadow:0 8px 20px #14241833;min-width:0;
+}
+.result .board-grid {padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.result .board-result {font-size:min(10cqw,2.65rem);margin-top:0}
+.result .board-result:has(.triple) {font-size:min(8cqw,2.35rem)}
+.result .board-name {font:560 clamp(.94rem,4.4cqw,1.36rem)/1.13 var(--display);letter-spacing:-.03em}
+.stat-heading {margin:12px 0 8px}
+.stat-heading h3 {font-size:1rem;font-weight:540;letter-spacing:-.01em}
+.breakdown {min-height:141px}
+.example-links {margin-top:7px;border-top:1px solid var(--line);padding-top:5px}
+.example-links>* {font-size:.94rem;gap:6px}
+.example-links a {font-weight:700}
+.example-links svg {width:16px;height:16px}
+.lines {width:100%;table-layout:fixed;text-align:center;border-collapse:collapse;font-size:.95rem}
+.lines th {font-weight:650}
+.lines th,.lines td {padding:0}
+.lines thead {font-size:.81rem;color:var(--sub)}
+.lines th:first-child {width:32%;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lines tbody th {font-size:.9rem;letter-spacing:-.015em}
+.lines tbody tr,.lines td {height:45px}
+.lines tr+tr {border-top:1px solid var(--line)}
+.lines tbody th::before,.legend span::before {
+  content:"";display:inline-block;background:var(--team-a);width:9px;height:9px;
+  margin-right:9px;border-radius:50%;vertical-align:1px;
+}
+.lines tbody tr+tr th::before,.legend span+span::before {background:var(--team-b)}
+.lines button,.legend button {
+  width:100%;background:none;border:0;border-radius:8px;height:36px;padding:0;
+  font-weight:650;font-size:.81rem;
+}
+.lines td {cursor:pointer}
+.lines td:last-child {font-weight:780}
+.lines th:has([aria-pressed=true]) {background:var(--soft);color:var(--ink);border-radius:9px 9px 0 0}
+.lines td.active {background:var(--soft);font-weight:780}
+.lines tbody tr:last-child td.active {border-radius:0 0 9px 9px}
+.lines button:hover,.lines td:hover,.legend button:hover {background:var(--selection);color:var(--accent-ink)}
+/* Paired bars share a baseline and a scale. A zero value keeps its label. */
+#chart {display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#chart>button {
+  display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:end;
+  grid-template-rows:54px 24px;gap:3px 4px;padding:21px 4px 0;
+  border:none;border-radius:8px;background:none;
+}
+#chart>button:is(:hover,[aria-pressed=true]),.legend [aria-pressed=true] {background:var(--soft)}
+#chart>button>span {
+  height:var(--points);width:min(100%,22px);background:var(--team-a);
+  font-size:.76rem;line-height:1;color:var(--ink);font-weight:650;
+  border-radius:4px 4px 0 0;justify-self:end;text-indent:0;display:flex;justify-content:center;
+}
+#chart>button>span span {transform:translateY(-16px)}
+#chart>button>span+span {justify-self:start;background:var(--team-b)}
+#chart>button b {grid-column:span 2;color:var(--sub);font-size:.75rem;align-self:center}
+.legend {grid-column:1/-1;font-size:.8rem;gap:15px}
+.legend span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.legend button {width:auto;padding-inline:12px;margin-left:auto}
+
+/* Practical information is kept below the working example. */
+.explainer {display:grid;grid-template-columns:2fr 3fr;gap:42px;padding:75px 28px 86px}
+.explainer h2 {font-size:clamp(2rem,3.4vw,2.9rem);line-height:1.08}
+.explainer details {border-bottom:1px solid var(--line)}
+.explainer summary {
+  display:flex;justify-content:space-between;gap:20px;align-items:center;
+  font:550 1.24rem/1.3 var(--display);letter-spacing:-.018em;list-style:none;
+  color:var(--ink);min-height:60px;padding:18px 0;
+}
+.explainer summary::-webkit-details-marker {display:none}
+.explainer summary::after {
+  content:"";flex:none;width:16px;height:16px;
+  background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,
+             linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;
+}
+.explainer [open] summary::after {background-size:100% 1.5px,0 0}
+.explainer summary:hover {color:var(--accent-ink)}
+.explainer details:first-child {margin-top:-7px}
+.explainer p {font-size:1.045rem;line-height:1.55;margin:0 0 24px;text-wrap:pretty}
+.end {display:flex;align-items:center;gap:28px;border-top:1px solid var(--line);padding:20px 12px 32px}
+.end a {font-size:.94rem}
+.end a:first-child {margin-right:auto;color:var(--sub)}
+@media(max-width:960px) {
+  .court {min-height:354px}
+  .example {padding-block:16px}
+  .ground {object-position:45% center}
+  .explainer {padding:56px 10px;grid-template-columns:1fr 1.8fr}
+}
+@media(max-width:700px) {
+  .welcome .mast {padding-inline:0;gap:10px}
+  .return {font-size:.92rem;gap:5px}
+  .return svg {width:16px}
+  .opening {padding:43px 0 34px}
+  .opening h1 {font-size:clamp(2rem,10.5vw,3.35rem);line-height:1.035}
+  .opening p {font-size:1.02rem;max-width:40ch;margin-top:18px}
+  .actions {gap:16px;margin-top:19px}
+  .actions a {font-size:.92rem}
+  .actions .primary {padding:10px 13px;gap:7px}
+  .court {min-height:345px}
+  .ground {object-position:18% center}
+  .example {width:min(100% - 28px,454px);padding:20px 0}
+  .slip {padding:18px 14px 22px;width:96%;transform:rotate(-3deg)}
+  .print-head h2 {font-size:1rem}
+  .print-head #sheet-date {max-width:40%}
+  .hand thead th {font-size:.68rem}
+  .hand tbody,.competition #competition {font-size:clamp(1rem,5vw,1.42rem)}
+  .competition {font-size:.75rem;gap:5px}
+  .hand td,.hand tbody th {height:31px}
+  .hand th:first-child {padding-left:3px;width:43%}
+  .hand th,.hand td {padding:1px}
+  .print-head #sheet-date {font-size:1rem}
+  .pen-ring {inset:2% -3%;width:106%;height:96%}
+  .switch-side {margin-top:22px}
+  .result {padding:12px 12px 6px}
+  .result .board-name {font-size:.92rem}
+  .lines th:first-child {width:35%}
+  .result .board-grid {column-gap:1.3cqw}
+  .result .board-result {font-size:9cqw}
+  .lines,.lines tbody th {font-size:.82rem}
+  .lines button,.lines thead {font-size:.74rem}
+  .lines tbody th::before,.legend span::before {margin-right:4px;width:6px;height:6px}
+  .legend {font-size:.75rem;gap:8px}
+  #chart>button {padding-inline:1px}
+  .example-links>* {font-size:.85rem}
+  .explainer {display:block;padding:47px 4px}
+  .explainer h2 {margin-bottom:20px}
+  .explainer summary {font-size:1.11rem}
+  .explainer p {font-size:.99rem}
+  .end {padding-inline:0;gap:13px}
+  .end a {font-size:.86rem}
+}
+@media(max-width:540px) {
+  .court {min-height:420px}
+  .ground {object-position:18% center}
+  .example:has(#result[hidden]) {align-self:start;padding-top:32px}
+  .switch-side {margin-top:92px}
+}
+@media(max-width:395px) {
+  .actions {flex-direction:column;gap:3px}
+  .opening {padding-block:32px 18px}
+  .actions .primary {font-size:1rem;padding-inline:17px}
+  .return {font-size:.84rem}
+  .return svg {display:none}
+  .stat-heading h3 {font-size:.92rem}
+  .example {width:calc(100% - 18px)}
+  .result {padding-inline:9px}
+}
+@media(max-width:350px) {
+  .welcome .return {font-size:.8rem}
+}
+@media(min-width:961px) and (max-height:800px) {
+  .opening {padding-block:30px}
+  .opening h1 {font-size:4.2rem}
+  .opening p {margin-top:16px}
+  .actions {margin-top:20px}
+}
+@media(pointer:coarse) {
+  .lines button,.legend button {min-height:44px}
+  .breakdown {min-height:149px}
+}
+@media(forced-colors:active) {
+  #chart>button>span {forced-color-adjust:none}
+  .pen-ring {color:CanvasText}
+}

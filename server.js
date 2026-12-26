@@ -1574,6 +1574,7 @@ const sendHtml = (filename, req, res) => {
 };
 app.get('/', (req, res) => sendHtml('index.html', req, res));
 app.get('/index.html', (req, res) => sendHtml('index.html', req, res));
+app.get('/upload.html', (req, res) => sendHtml('upload.html', req, res));
 app.get('/review.html', (req, res) => sendHtml('review.html', req, res));
 app.get('/privacy', (req, res) => sendHtml('privacy.html', req, res));
 app.get('/privacy.html', (req, res) => sendHtml('privacy.html', req, res));
@@ -1681,18 +1682,20 @@ app.post(
         unlinkUploadSilently(filePath);
         return res.status(400).json({
           error:
-            'No scoresheet layout was sent. On the home page, choose Basketball Ireland or FIBA before uploading.',
+            'No scoresheet layout was sent. Choose Basketball Ireland or FIBA on the upload page.',
           errorCode: 'SHEET_VARIANT_REQUIRED'
         });
       }
       const sheetVariant = trimmed || envDefault;
       extracted = await extractWithGroq(filePath, originalName, req.file.mimetype, sheetVariant);
-      // A failed session store must not discard a successful transcription.
-      try {
-        await saveUserData(req.userId, extracted);
-        persisted = true;
-      } catch {
-        console.warn('Game storage offline. Returning the draft to the requesting browser only.');
+      // Trial photos use the same verification and extraction but never replace a saved match.
+      if (req.body.sample !== '1') {
+        try {
+          await saveUserData(req.userId, extracted);
+          persisted = true;
+        } catch {
+          console.warn('Game storage offline. Returning the draft to the requesting browser only.');
+        }
       }
     } catch (extractErr) {
       unlinkUploadSilently(filePath);

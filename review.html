@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="/assets/mark.svg">
-  <title>Review game · Scoresheet Analyser</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <title>Review game · Inkshot</title>
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/review.css">
@@ -12,25 +12,29 @@
   <script src="/assets/review.js" defer></script>
 </head>
 <body>
-  <header class="mast"><div class="shell mast-in">
-    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="36" height="36">Scoresheet Analyser</a>
+  <header class="mast shell">
+    <a class="wordmark" href="/"><img src="/assets/mark.svg" alt="" width="32" height="32">Inkshot</a>
     <nav aria-label="Main">
-      <a href="/">Upload</a>
+      <a href="/upload.html">Upload</a>
       <a href="/review.html" aria-current="page">Review</a>
       <a href="/privacy.html">Privacy</a>
-      <label class="appearance" title="Appearance">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 3.3a8.7 8.7 0 0 0 0 17.4Z" fill="currentColor" stroke="none"/></svg>
-        <select id="appearance" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
-      </label>
     </nav>
-  </div></header>
+    <button type="button" class="appearance" id="appearance" aria-label="Switch to dark mode">
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.1A9 9 0 1 1 10.8 3a7 7 0 1 0 10.1 10.1Z"/></svg>
+    </button>
+  </header>
   <main class="shell review">
     <div class="review-top">
       <div>
         <h1>Review game</h1>
-        <p id="review-note">Check the draft against the paper sheet.</p>
+        <p id="review-note">Handwriting can be misread. Check the draft against the paper sheet.</p>
+        <div class="sample-tools" id="sample-tools" hidden>
+          <button id="view-sheet" type="button"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>View photo</button>
+          <a href="/upload.html?demo=1&amp;pick=1"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Upload my photo</a>
+        </div>
       </div>
-      <div class="review-actions">
+      <div class="review-actions" hidden>
         <span id="save-status" role="status"></span>
         <button type="button" class="btn" id="export" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
@@ -46,15 +50,15 @@
     <section id="empty-review" class="review-card" aria-live="polite">
       <h2>Loading game…</h2>
       <p></p>
-      <div hidden><a href="/" class="btn primary">Upload a scoresheet</a> <a class="btn" href="?demo=1">Try sample game</a> <button class="btn" type="button" id="manual">Enter manually</button> <button class="btn" type="button" id="restore-browser" hidden>Open browser copy</button></div>
+      <div hidden><a href="/upload.html" class="btn primary">Upload a scoresheet</a> <a class="btn" href="/upload.html?demo=1">Try sample game</a> <button class="btn" type="button" id="manual">Enter manually</button> <button class="btn" type="button" id="restore-browser" hidden>Open browser copy</button></div>
     </section>
     <div id="editor" hidden>
       <div class="review-grid">
-        <div id="matchboard"></div>
+        <div class="score-banner"><div class="board-host" id="matchboard" aria-live="polite"></div></div>
         <section class="review-card quarters" aria-labelledby="q-heading">
           <div class="review-line">
-            <h2 id="q-heading">Scores</h2>
-            <div class="score-view" role="group" aria-label="Score view">
+            <h2 id="q-heading">Game scores</h2>
+            <div class="switch score-view" role="group" aria-label="Score view">
               <label><input type="radio" name="r1-quarter-view" value="per" checked><span>By quarter</span></label>
               <label><input type="radio" name="r1-quarter-view" value="cum"><span>Cumulative</span></label>
             </div>
@@ -65,9 +69,9 @@
       </div>
       <section class="review-card editor-card" aria-label="Game data">
         <div class="review-tabs" role="tablist" aria-label="Game sections">
-          <button type="button" id="points-tab" role="tab" aria-selected="true" aria-controls="points">Player points</button>
-          <button type="button" id="teams-tab" role="tab" aria-selected="false" aria-controls="teams" tabindex="-1">Rosters</button>
-          <button type="button" id="game-tab" role="tab" aria-selected="false" aria-controls="game" tabindex="-1">Game details</button>
+          <button type="button" id="points-tab" role="tab" aria-selected="true" aria-controls="points"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V9m6 10V4m6 15v-7m6 7V6"/></svg>Player points</button>
+          <button type="button" id="teams-tab" role="tab" aria-selected="false" aria-controls="teams" tabindex="-1"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m0-15a3.5 3.5 0 0 1 0 6.5m2 2a5 5 0 0 1 4 5V20"/></svg>Rosters</button>
+          <button type="button" id="game-tab" role="tab" aria-selected="false" aria-controls="game" tabindex="-1"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h4"/></svg>Game details</button>
         </div>
         <div class="review-panel" role="tabpanel" aria-labelledby="points-tab" id="points">
           <details class="tips"><summary>Scoring guide</summary><p>Enter the number of shots made. Player totals update automatically. Correct the final score separately in the Scores table.</p></details>
@@ -86,5 +90,13 @@
       </section>
     </div>
   </main>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <form method="dialog">
+      <h2 id="source-title">Scoresheet</h2>
+      <button id="enlarge" type="button" aria-pressed="false">Zoom in</button>
+      <button aria-label="Close photo"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </form>
+    <div class="source-canvas"><img id="source-sheet" alt="Original scoresheet"></div>
+  </dialog>
 </body>
 </html>
