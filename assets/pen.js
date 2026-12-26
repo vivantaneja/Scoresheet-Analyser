@@ -120,7 +120,8 @@
     words.forEach((word, i) => {
       for (const path of word?.children || []) {
         const size = path.getTotalLength();
-        lines.push({path, start:length, size, last:-1});
+        path.style.visibility = 'hidden';
+        lines.push({path, start:length, size});
         length += size + 3;
       }
       length += 6;
@@ -129,19 +130,36 @@
     });
     turns.push(length);
     if (!lines.length) return () => {};
+    // Only the stroke under the pen changes. Leave completed paths solid.
+    let cursor = 0;
     function paint(distance) {
-      for (const line of lines) {
-        const amount = clamp((distance-line.start)/line.size);
-        if (line.last === amount) continue;
-        line.last = amount;
-        line.path.style.visibility = amount ? '' : 'hidden';
-        line.path.style.strokeDasharray = amount < 1 ? (line.size*amount)+' '+(line.size+2) : '';
+      while (cursor < lines.length) {
+        const {path, start, size} = lines[cursor];
+        if (distance <= start) break;
+        const remaining = start + size - distance;
+        if (remaining <= 0) {
+          path.style.visibility = '';
+          path.style.strokeDasharray = '';
+          path.style.strokeDashoffset = '';
+          cursor++;
+          continue;
+        }
+        if (path.style.visibility) {
+          path.style.strokeDasharray = size + ' ' + (size+2);
+          path.style.visibility = '';
+        }
+        path.style.strokeDashoffset = remaining;
+        break;
       }
     }
-    let entry=0, from=0, to=0, position=0, target=0, frame=0, lastFrame=0, finished=false;
+    const scores = length - intro;
+    let entry=0, from=0, to=0, position=0, target=0, speed=0;
+    let frame=0, lastFrame=null, settleTimer=0, finished=false;
     const completed = () => {
+      if (finished) return;
       finished = true;
       cancelAnimationFrame(frame);
+      clearTimeout(settleTimer);
       paint(length);
       window.removeEventListener('scroll', follow);
       window.removeEventListener('resize', measure);
@@ -149,35 +167,51 @@
     };
     function advance(now) {
       frame = 0;
-      const dt = Math.min(42,now-(lastFrame || now-16));
+      const dt = lastFrame === null ? 0 : Math.min(32, now-lastFrame);
       lastFrame = now;
-      // Follow the scroll position with a short catch-up for trackpad flicks.
-      const pace = position < intro ? intro/1150 : (length-intro)/850;
-      const step = Math.max(pace, (target-position)/290) * dt;
-      position = Math.min(target, position+step);
+      // Ease into wheel ticks and trackpad flicks, keeping a single forward pen.
+      // Time-based damping gives the same feel at different refresh rates.
+      const gap = target - position;
+      const lead = Math.max(0, target - Math.max(position, intro)) / scores;
+      const pace = position < intro ? intro/1900 : scores/1100;
+      const desired = Math.min(gap/90, pace * (1 + 2.4*lead));
+      speed += (desired-speed) * (1-Math.exp(-dt/48));
+      position = gap < .15 ? target : Math.min(target, position + speed*dt);
       paint(position);
       if (position >= length) return completed();
       if (position < target) frame = requestAnimationFrame(advance);
+      else {
+        lastFrame = null;
+        speed = 0;
+      }
+    }
+    function writeTo(distance) {
+      if (distance <= target || finished) return;
+      target = distance;
+      if (!frame) frame = requestAnimationFrame(advance);
     }
     function follow() {
-      if (finished) return;
+      if (finished || scrollY < entry) return;
       const progress = to <= from ? 1 : clamp((scrollY-from)/(to-from));
-      // Always finish a pair of scores when scrolling stops, even partway through a digit.
-      const quarter = Math.ceil(progress * turns.length);
-      const goal = scrollY < entry ? 0 : quarter ? turns[quarter-1] : intro;
-      target = Math.max(target,goal);
-      if (target > position && !frame) frame = requestAnimationFrame(advance);
+      // Track the exact scroll distance. Only round up to a complete pair
+      // once the gesture pauses, so slow scrolling can trace a single digit.
+      const goal = intro + progress*scores;
+      if (goal <= target) return;
+      writeTo(goal);
+      clearTimeout(settleTimer);
+      if (progress > 0 && progress < 1) {
+        settleTimer = setTimeout(() => writeTo(turns.find(end => end >= goal) ?? length), 105);
+      }
     }
     function measure() {
       const box = sheet.getBoundingClientRect();
       const top = box.top + scrollY;
       const limit = document.documentElement.scrollHeight - innerHeight;
       entry = top - innerHeight + 25;
-      from = Math.max(2, entry + box.height);
+      from = Math.max(0, entry + box.height);
       to = Math.min(limit, Math.max(from+120,top-Math.min(innerHeight*.31,190)));
       follow();
     }
-    paint(0);
     window.addEventListener('scroll', follow, {passive:true});
     window.addEventListener('resize', measure);
     reduced.addEventListener('change', completed);
