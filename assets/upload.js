@@ -6,6 +6,7 @@
   let file, previewURL, widget, token, busy = false, pending = 0, verification = false;
   const params = new URLSearchParams(location.search);
   const trial = params.get('demo') === '1';
+  const samplePhoto = $('sample-entry').querySelector('img').getAttribute('src');
   const offline = document.documentElement.hasAttribute('data-offline');
   let configured;
   function showPicker() {
@@ -18,7 +19,7 @@
     document.querySelector('.intro h1').textContent = 'Try your own photo';
     document.querySelector('.intro p').textContent = 'Choose the format on your scoresheet. Your saved game won’t change.';
     document.querySelector('.upload-more a').firstChild.textContent = 'Back to sample photo ';
-    form.elements.sheetVariant.value = 'ireland';
+    form.elements.sheetVariant.value = 'fiba';
     $('sample-entry').hidden = false;
     $('photo-entry').hidden = true;
     if (params.has('pick')) showPicker();
@@ -39,12 +40,11 @@
     if (busy) return;
     const request = ++pending;
     try {
-      const image = await fetch('/assets/demo-ireland.jpg');
+      const image = await fetch(samplePhoto);
       if (!image.ok) throw Error();
       const blob = await image.blob();
       if(request !== pending || busy) return;
-      form.elements.sheetVariant.value = 'ireland';
-      choose(new File([blob], 'Basketball Ireland sample.jpg', {type:'image/jpeg'}), true);
+      choose(new File([blob], 'Inkshot sample.png', {type:'image/png'}), true);
     } catch { report('The example photo did not load. Try the sample game instead.',true); }
   };
 
@@ -150,12 +150,11 @@
       $('preview').src = previewURL;
       $('filename').textContent = next.name;
       // Recognise a downloaded copy by content, not filename. The sample has a local transcription.
-      // The historic file was a JPEG saved with a .png extension. Check both labels.
-      const sampleByteLength = 191013;
+      const sampleByteLength = 1020626;
       let localSample = example;
       if (!localSample && next.size === sampleByteLength) {
         try {
-          const ref = await fetch('/assets/demo-ireland.jpg');
+          const ref = await fetch(samplePhoto);
           const original = await ref.blob();
           if (ref.ok && next.size === original.size) {
             const bytes = new Uint8Array(await next.arrayBuffer());
@@ -168,7 +167,7 @@
       $('choose').hidden = true;
       $('ready').hidden = false;
       file = next;
-      if (localSample) form.elements.sheetVariant.value = 'ireland';
+      if (localSample) form.elements.sheetVariant.value = 'fiba';
       submit.dataset.sample = localSample ? '1' : '0';
       submit.firstChild.textContent = localSample ? 'Use sample photo ' : offline ? 'Enter scores manually ' : 'Analyse scoresheet ';
       report(localSample ? 'Open the sample transcription without sending a photo.' :

@@ -2,14 +2,16 @@
 (() => {
   const $ = id => document.getElementById(id);
   // The display stays consistent with a demo edited in this tab.
-  let sample = window.demoGame();
+  const original = window.demoGame();
+  let sample = {...original};
   try {
-    const saved = JSON.parse(sessionStorage.getItem('scoresheetAnalyser:ireland-v1'));
+    const saved = JSON.parse(sessionStorage.getItem('scoresheetAnalyser:fiba-oceania-v1'));
     if (['A','B'].every(id => Array.isArray(saved?.['periodScoresTeam'+id]) &&
         saved['periodScoresTeam'+id].length === 4)) sample = saved;
   } catch {}
-  // Retain full names on the sheet and scoreboard. Use only the district
-  // in the smaller chart key and quarter table.
+  // Only the landing page uses fictional Dublin teams. Keep any names the visitor edited.
+  if (sample.teamAName === original.teamAName) sample.teamAName = 'Poolbeg Pilots';
+  if (sample.teamBName === original.teamBName) sample.teamBName = 'Smithfield Swifts';
   const compact = name => name === 'Poolbeg Pilots' ? 'Poolbeg' :
     name === 'Smithfield Swifts' ? 'Smithfield' : name;
   drawBoard($('game'), sample);

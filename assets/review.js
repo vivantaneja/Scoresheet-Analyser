@@ -82,7 +82,7 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const demo = params.get('demo') === '1';
 const trial = demo && params.get('photo') === '1';
-const storageKey = trial ? 'scoresheetAnalyser:trial' : demo ? 'scoresheetAnalyser:ireland-v1' : 'scoresheetAnalyser:lastExtract';
+const storageKey = trial ? 'scoresheetAnalyser:trial' : demo ? 'scoresheetAnalyser:fiba-oceania-v1' : 'scoresheetAnalyser:lastExtract';
 let trialImage = '';
 const teams = ['A', 'B'];
 const tabs = [...document.querySelectorAll('.review-tabs button')];
@@ -509,13 +509,12 @@ async function load() {
     document.querySelector('.review-top h1').textContent = trial ? 'Review your photo' : 'Review sample game';
     $('review-note').textContent = trial && document.documentElement.hasAttribute('data-offline') ?
       'Use the photo to enter scores by hand. Edits stay in this tab.' :
-      trial ? 'Edits stay in this tab and won’t affect your saved game.' :
-      'The scores match the photo. Team and player names are fictional.';
+      'Edits stay in this tab and won’t affect your saved game.';
     $('sample-tools').hidden = false;
     const source = $('source-dialog');
     const image = $('source-sheet');
     $('view-sheet').onclick = () => {
-      if (!image.hasAttribute('src')) image.src = trial ? trialImage : '/assets/demo-ireland.jpg';
+      if (!image.hasAttribute('src')) image.src = trial ? trialImage : '/assets/demo-scoresheet.png';
       if (source.open) source.close();
       else if (matchMedia('(min-width:1280px)').matches) source.show();
       else source.showModal();

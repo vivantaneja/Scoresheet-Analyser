@@ -4,9 +4,9 @@ Inkshot takes its name from the scorer’s pen and the shot that earned the poin
 
 ## Welcome
 
-Use the quiet layout of Oftly and the centred narrative of Weft. The home page has a wordmark, a link to the current game, a short description and a direct path to upload. The sample starts with the original Basketball Ireland photo and an option to upload a different one.
+Use the quiet layout of Oftly and the centred narrative of Weft. The home page has a wordmark, a link to the current game, a short description and a direct path to upload. The sample starts with the handwritten FIBA Oceania scan and an option to upload a different one.
 
-The sample shows Poolbeg Pilots and Smithfield Swifts. Team and player names are fictional. Preserve the original photo unchanged and keep the 19–15 result and period splits in the demo.
+Use Poolbeg Pilots and Smithfield Swifts on the landing page. The sample upload and review use River City Raptors and Shadow Creek Ballers as written on the scan. Keep the scan unchanged and use the same 61–45 score and period splits throughout.
 
 The photograph of an outdoor court frames a working example. Start with a handwritten extract of the sample scoresheet. Let the visitor reveal the digital score, select quarters, switch to a chart and open the editable game. Both views read from the same tab-scoped sample. Never present a sample as a user’s own game. Keep the main actions above the photograph.
 
