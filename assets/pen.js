@@ -114,7 +114,7 @@
       words.push(circle);
     }
     // Keep the completed vectors as the baseline, including when motion is disabled.
-    if (reduced.matches || !window.requestAnimationFrame) return () => {};
+    if (!window.requestAnimationFrame) return () => {};
     let length = 0, intro = 0;
     const lines = [], turns = [];
     words.forEach((word, i) => {
@@ -130,79 +130,76 @@
     });
     turns.push(length);
     if (!lines.length) return () => {};
-    // Only the stroke under the pen changes. Leave completed paths solid.
-    let cursor = 0;
+    // A single pen travels the same paths in both directions. Only touch
+    // strokes crossed since the previous frame, including a partial stroke.
+    let painted = 0;
     function paint(distance) {
-      while (cursor < lines.length) {
-        const {path, start, size} = lines[cursor];
-        if (distance <= start) break;
+      const low = Math.min(painted, distance), high = Math.max(painted, distance);
+      for (const {path, start, size} of lines) {
+        if (start >= high) break;
+        if (start + size <= low) continue;
         const remaining = start + size - distance;
-        if (remaining <= 0) {
-          path.style.visibility = '';
-          path.style.strokeDasharray = '';
-          path.style.strokeDashoffset = '';
-          cursor++;
-          continue;
-        }
-        if (path.style.visibility) {
-          path.style.strokeDasharray = size + ' ' + (size+2);
-          path.style.visibility = '';
-        }
-        path.style.strokeDashoffset = remaining;
-        break;
+        const partial = remaining > 0 && distance > start;
+        path.style.visibility = distance <= start ? 'hidden' : '';
+        path.style.strokeDasharray = partial ? size + ' ' + (size+2) : '';
+        path.style.strokeDashoffset = partial ? remaining : '';
       }
+      painted = distance;
     }
+
     const scores = length - intro;
-    // Slow the pen and its easing together, independent of the page scroll speed.
     const writingRate = 0.6;
-    let entry=0, from=0, to=0, position=0, target=0, speed=0;
-    let frame=0, lastFrame=null, settleTimer=0, finished=false;
-    const completed = () => {
-      if (finished) return;
-      finished = true;
-      cancelAnimationFrame(frame);
-      clearTimeout(settleTimer);
-      paint(length);
-      window.removeEventListener('scroll', follow);
-      window.removeEventListener('resize', measure);
-      reduced.removeEventListener('change', completed);
-    };
+    let entry=0, from=0, to=0, previousY=null, position=0, target=0, speed=0;
+    let frame=0, lastFrame=null, settleTimer=0;
+
     function advance(now) {
       frame = 0;
       const dt = lastFrame === null ? 0 : Math.min(32, now-lastFrame) * writingRate;
       lastFrame = now;
-      // Ease into wheel ticks and trackpad flicks, keeping a single forward pen.
-      // Time-based damping gives the same feel at different refresh rates.
-      const gap = target - position;
-      const lead = Math.max(0, target - Math.max(position, intro)) / scores;
+      const delta = target - position;
+      const gap = Math.abs(delta);
+      // A fast return to the top can traverse the entire sheet in one gesture.
+      const lead = delta < 0 ? clamp(gap/scores) : Math.max(0, target - Math.max(position, intro)) / scores;
       const pace = position < intro ? intro/1900 : scores/1100;
       const desired = Math.min(gap/90, pace * (1 + 2.4*lead));
       speed += (desired-speed) * (1-Math.exp(-dt/48));
-      position = gap < .15 ? target : Math.min(target, position + speed*dt);
+      const step = speed * dt;
+      position = gap < .15 || step >= gap ? target : position + Math.sign(delta)*step;
       paint(position);
-      if (position >= length) return completed();
-      if (position < target) frame = requestAnimationFrame(advance);
+      if (position !== target) frame = requestAnimationFrame(advance);
       else {
         lastFrame = null;
         speed = 0;
       }
     }
     function writeTo(distance) {
-      if (distance <= target || finished) return;
+      if (distance === target) return;
+      if ((distance-position)*(target-position) < 0) speed = 0;
       target = distance;
       if (!frame) frame = requestAnimationFrame(advance);
     }
     function follow() {
-      if (finished || scrollY < entry) return;
-      const progress = to <= from ? 1 : clamp((scrollY-from)/(to-from));
-      // Track the exact scroll distance. Only round up to a complete pair
-      // once the gesture pauses, so slow scrolling can trace a single digit.
-      const goal = intro + progress*scores;
-      if (goal <= target) return;
-      writeTo(goal);
+      if (sheet.hidden || reduced.matches) return;
+      const y = Math.max(0, scrollY);
+      if (y === previousY) return;
+      const backwards = previousY !== null && y < previousY;
+      previousY = y;
       clearTimeout(settleTimer);
-      if (progress > 0 && progress < 1) {
-        settleTimer = setTimeout(() => writeTo(turns.find(end => end >= goal) ?? length), 105);
+      // Write the heading on first arrival. Returning to the top clears
+      // even the date and team names, ready for the next pass.
+      if (to <= 0) return writeTo(length);
+      if (y < entry || (backwards && y === 0)) return writeTo(0);
+      if (y >= to) return writeTo(length);
+      const progress = clamp((y-from)/(to-from));
+      const goal = intro + progress*scores;
+      // A pause may have finished a column ahead of the scroll position.
+      // Don't undo that column until the user actually reverses direction.
+      if (backwards ? goal >= target : goal <= target) return;
+      writeTo(goal);
+      if (progress > 0) {
+        const next = turns.findIndex(end => end >= goal);
+        const stop = backwards && goal < turns[next] ? (turns[next-1] ?? intro) : turns[next];
+        settleTimer = setTimeout(() => writeTo(stop), 105);
       }
     }
     function measure() {
@@ -212,12 +209,35 @@
       entry = top - innerHeight + 25;
       from = Math.max(0, entry + box.height);
       to = Math.min(limit, Math.max(from+120,top-Math.min(innerHeight*.31,190)));
+    }
+    function resize() {
+      if (sheet.hidden || reduced.matches) return;
+      measure();
+      if (to <= 0) return showComplete();
+      // Mobile toolbars resize the viewport mid-gesture. Keep the last
+      // scroll position so resizing alone never changes the pen's direction.
       follow();
     }
+    function showComplete() {
+      clearTimeout(settleTimer);
+      cancelAnimationFrame(frame);
+      frame = speed = 0;
+      lastFrame = null;
+      target = position = length;
+      paint(length);
+    }
+    function syncView() {
+      showComplete();
+      if (!sheet.hidden && !reduced.matches) {
+        measure();
+        previousY = Math.max(0, scrollY);
+      }
+    }
     window.addEventListener('scroll', follow, {passive:true});
-    window.addEventListener('resize', measure);
-    reduced.addEventListener('change', completed);
-    measure();
-    return completed;
+    window.addEventListener('resize', resize);
+    reduced.addEventListener('change', syncView);
+    if (reduced.matches) showComplete();
+    else resize();
+    return syncView;
   };
 })();

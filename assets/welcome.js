@@ -131,11 +131,11 @@
   const date = String(sample.date || '');
   $('sheet-date').textContent = date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3 / $2 / $1');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finishWriting = window.writeScoresheet?.(sheet, reduced);
+  const syncWriting = window.writeScoresheet?.(sheet, reduced);
   function showResult(active) {
-    finishWriting?.();
     sheet.hidden = $('reveal').hidden = active;
     result.hidden = !active;
+    syncWriting?.();
     const target = active ? result : sheet;
     const focusTarget = active ? result : $('reveal');
     focusTarget.focus({preventScroll:true});

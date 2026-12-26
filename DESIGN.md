@@ -18,7 +18,7 @@ Use the 64-unit drawing in `assets/mark.svg` for both the home link and the favi
 
 ## Visual language
 
-Set the wordmark and headings in Bricolage Grotesque and the controls and body in Atkinson Hyperlegible. Draw handwriting in blue ink with single-stroke SVG paths. Scrolling writes the date, competition, team names and scores, then circles the higher total. Keep every value readable without motion. Use Caveat as the fallback for unsupported handwriting. Keep page headings medium weight. Use deep green ink #18382f on warm off-white #fbfaf5. The accent #dc542e comes from the painted key on the court. Use green and orange with names and values to identify the teams. Use a blue focus ring. Use a one-click light and dark switch and remember the choice. Respect reduced motion and retain keyboard access to the sample.
+Set the wordmark and headings in Bricolage Grotesque and the controls and body in Atkinson Hyperlegible. Draw handwriting in blue ink with single-stroke SVG paths. Scrolling writes the date, competition, team names and scores, then circles the higher total. Scrolling up retraces the strokes in reverse. At the top, the paper clears for another pass. Keep every value readable without motion. Use Caveat as the fallback for unsupported handwriting. Keep page headings medium weight. Use deep green ink #18382f on warm off-white #fbfaf5. The accent #dc542e comes from the painted key on the court. Use green and orange with names and values to identify the teams. Use a blue focus ring. Use a one-click light and dark switch and remember the choice. Respect reduced motion and retain keyboard access to the sample.
 
 ## Upload and review
 
