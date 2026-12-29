@@ -1,6 +1,101 @@
+---
+name: Inkshot
+description: Turn a handwritten basketball scoresheet into an editable box score.
+colors:
+  ink: "#18382f"
+  bg: "#fbfaf5"
+  paper: "#fffefa"
+  sub: "hsl(163 9% 35%)"
+  line: "hsl(163 10% 85%)"
+  edge: "hsl(163 10% 73%)"
+  well: "#f8f8f2"
+  soft: "hsl(163 17% 93%)"
+  accent: "#dc542e"
+  accent-ink: "hsl(13 74% 37%)"
+  primary-hover: "hsl(163 36% 24%)"
+  selection: "hsl(13 72% 95%)"
+  focus: "#3065bb"
+  danger: "#a12b1a"
+  team-a: "hsl(163 48% 30%)"
+  team-b: "hsl(13 68% 46%)"
+  review-warning: "#99400b"
+  review-success: "hsl(163 70% 24%)"
+typography:
+  headline:
+    fontFamily: "Bricolage, Atkinson, sans-serif"
+    fontSize: "2.55rem"
+    fontWeight: 550
+    lineHeight: 1.2
+    letterSpacing: "-0.034em"
+  body:
+    fontFamily: "Atkinson, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  control:
+    fontFamily: "Atkinson, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 650
+    lineHeight: 1.3
+    letterSpacing: "-0.015em"
+rounded:
+  control: "7px"
+  panel: "10px"
+  warning: "9px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.control}"
+    typography: "{typography.control}"
+    padding: "10px 17px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    typography: "{typography.control}"
+    padding: "10px 17px"
+  review-input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "6px 8px"
+  score-view:
+    backgroundColor: "{colors.soft}"
+    rounded: "{rounded.panel}"
+    padding: "3px"
+  score-warning:
+    backgroundColor: "{colors.selection}"
+    textColor: "{colors.review-warning}"
+    rounded: "{rounded.warning}"
+    padding: "10px 12px"
+---
 # Inkshot
 
+## Overview
+
 Inkshot takes its name from the scorer’s pen and the shot that earned the points.
+
+## Colors
+
+Use the shared roles in `assets/app.css`. Ink and paper swap contrast in dark mode. Keep the primary action on `--primary` with `--on-primary` for its label. Use `--accent-ink` for coloured text and `--accent` for details such as the active tab underline. Label the green and orange series with team names and scores. The blue `--focus` ring follows the chosen theme.
+
+## Typography
+
+The local font names `Bricolage` and `Atkinson` refer to Bricolage Grotesque and Atkinson Hyperlegible. Use the shared page heading at 2rem on screens up to 700px wide. The welcome headline has its own responsive scale in `assets/welcome.css`. Keep tabular numbers in the score tables and slashed zeros in code.
+
+## Layout
+
+Centre the main column within 1100px. Narrow the upload form to 560px. At 930px and below, stack the score banner above the period scores. At 615px and below, give the roster fields their own labels and split each player across two rows. Use the small viewport height for mobile layouts that depend on screen height.
+
+## Components
+
+- **Buttons** keep labels on one line. The shared `.btn` has a 44px minimum height. Wrap the row when space runs out. Use `.primary` for the next action and the paper button for alternatives such as Export CSV.
+- **Review fields** keep a visible blue outline on focus. The score view switch uses labelled radio inputs. Show the selected option on paper over the soft green track.
+- **Score checks** start a warning with “Check before saving.” Give the team name and the conflicting values. Use the amber warning ink from `assets/review.css` and leave the message visible until the discrepancy is resolved.
+- **Sample animation** fades the overlapping scoresheet and scoreboard elements as a group. Keep the completed sheet visible for reduced motion or when three consecutive frame intervals exceed the 24 FPS budget.
 
 ## Welcome
 

@@ -2,7 +2,10 @@
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
-Web. Express serves the upload, review and privacy pages with plain HTML, CSS and JavaScript.
+web
+
+## Stack
+Express serves the welcome, upload, review and privacy pages with plain HTML, CSS and JavaScript.
 
 ## Users
 League administrators review games on desktop. Keep phone access useful for courtside uploads. Visitors should be able to try a sample without sharing private player details.

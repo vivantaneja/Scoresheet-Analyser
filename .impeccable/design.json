@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T19:28:58.557Z",
+  "title": "Inkshot",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#18382f",
+        "tonalRamp": [
+          "#1a322c",
+          "#2a5a4d",
+          "#37816c",
+          "#49ab90",
+          "#70c2ab",
+          "#9fd6c6",
+          "#cfe7e1",
+          "#eff6f4"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bg",
+        "canonical": "#fbfaf5",
+        "tonalRamp": [
+          "#332f19",
+          "#5c5329",
+          "#837634",
+          "#af9d46",
+          "#c5b66d",
+          "#d8ce9d",
+          "#e8e4ce",
+          "#f6f5ee"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fffefa",
+        "tonalRamp": [
+          "#453908",
+          "#7e6607",
+          "#b89300",
+          "#f5c400",
+          "#ffd633",
+          "#ffe375",
+          "#faeebd",
+          "#fbf8e9"
+        ]
+      },
+      "sub": {
+        "role": "neutral",
+        "displayName": "Sub",
+        "canonical": "hsl(163 9% 35%)",
+        "tonalRamp": [
+          "#232927",
+          "#3d4845",
+          "#54645f",
+          "#6f857f",
+          "#90a29d",
+          "#b4c0bd",
+          "#d9dedc",
+          "#f1f3f3"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "hsl(163 10% 85%)",
+        "tonalRamp": [
+          "#232928",
+          "#3c4845",
+          "#536560",
+          "#6e8780",
+          "#8fa39d",
+          "#b3c1bd",
+          "#d8dedd",
+          "#f1f3f3"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "hsl(163 10% 73%)",
+        "tonalRamp": [
+          "#232928",
+          "#3c4845",
+          "#536560",
+          "#6e8780",
+          "#8fa39d",
+          "#b3c1bd",
+          "#d8dedd",
+          "#f1f3f3"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "#f8f8f2",
+        "tonalRamp": [
+          "#2f2f1d",
+          "#545430",
+          "#777740",
+          "#9f9f56",
+          "#b8b87a",
+          "#cfcfa5",
+          "#e4e4d2",
+          "#f5f5f0"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft",
+        "canonical": "hsl(163 17% 93%)",
+        "tonalRamp": [
+          "#212b29",
+          "#384c47",
+          "#4c6b63",
+          "#668f83",
+          "#88aaa1",
+          "#aec6bf",
+          "#d6e0de",
+          "#f1f4f3"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Accent",
+        "canonical": "#dc542e",
+        "tonalRamp": [
+          "#3c1a10",
+          "#6d2a18",
+          "#9d371a",
+          "#d24923",
+          "#e27050",
+          "#eb9e89",
+          "#f1cfc6",
+          "#f9efec"
+        ]
+      },
+      "accent-ink": {
+        "role": "secondary",
+        "displayName": "Accent Ink",
+        "canonical": "hsl(13 74% 37%)",
+        "tonalRamp": [
+          "#3d1910",
+          "#6e2916",
+          "#a03518",
+          "#d54720",
+          "#e46e4e",
+          "#ed9d87",
+          "#f2cfc5",
+          "#f9efec"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Primary Hover",
+        "canonical": "hsl(163 36% 24%)",
+        "tonalRamp": [
+          "#1b312b",
+          "#2d584c",
+          "#3b7d6a",
+          "#4ea68d",
+          "#74bea9",
+          "#a1d3c5",
+          "#d0e6e0",
+          "#eff5f4"
+        ]
+      },
+      "selection": {
+        "role": "secondary",
+        "displayName": "Selection",
+        "canonical": "hsl(13 72% 95%)",
+        "tonalRamp": [
+          "#3c1a10",
+          "#6d2a17",
+          "#9e361a",
+          "#d34822",
+          "#e26f50",
+          "#ec9e89",
+          "#f1cfc5",
+          "#f9efec"
+        ]
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus",
+        "canonical": "#3065bb",
+        "tonalRamp": [
+          "#142238",
+          "#1f3a66",
+          "#264f92",
+          "#3269c3",
+          "#5d8bd5",
+          "#91b0e3",
+          "#c9d7ed",
+          "#edf1f8"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#a12b1a",
+        "tonalRamp": [
+          "#3c1610",
+          "#6d2217",
+          "#9e2a1a",
+          "#d33822",
+          "#e3624f",
+          "#ec9588",
+          "#f1cbc5",
+          "#f9edec"
+        ]
+      },
+      "team-a": {
+        "role": "primary",
+        "displayName": "Team A",
+        "canonical": "hsl(163 48% 30%)",
+        "tonalRamp": [
+          "#18352d",
+          "#265f4f",
+          "#30886f",
+          "#40b594",
+          "#68caae",
+          "#99dbc8",
+          "#cdeae2",
+          "#eef7f4"
+        ]
+      },
+      "team-b": {
+        "role": "secondary",
+        "displayName": "Team B",
+        "canonical": "hsl(13 68% 46%)",
+        "tonalRamp": [
+          "#3b1a11",
+          "#6b2b1a",
+          "#9a381d",
+          "#ce4b27",
+          "#de7254",
+          "#e9a08b",
+          "#f0d0c7",
+          "#f8efec"
+        ]
+      },
+      "review-warning": {
+        "role": "tertiary",
+        "displayName": "Review Warning",
+        "canonical": "#99400b",
+        "tonalRamp": [
+          "#41200c",
+          "#76350f",
+          "#ab480c",
+          "#e46010",
+          "#f18341",
+          "#f6ab7f",
+          "#f6d5c1",
+          "#faf0eb"
+        ]
+      },
+      "review-success": {
+        "role": "tertiary",
+        "displayName": "Review Success",
+        "canonical": "hsl(163 70% 24%)",
+        "tonalRamp": [
+          "#113c30",
+          "#196c54",
+          "#1c9c78",
+          "#25d0a0",
+          "#52e0b8",
+          "#8aeacf",
+          "#c6f1e5",
+          "#ecf8f5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Shared page headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Body copy and tabular figures."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Primary and secondary action labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "review-card",
+        "value": "0 9px 30px hsl(163 38% 13% / .05)",
+        "purpose": "Separate editable tables from the page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "score-change",
+        "value": "220ms cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Move the score and its label together."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "review-stack",
+        "value": "930px"
+      },
+      {
+        "name": "mobile-header",
+        "value": "700px"
+      },
+      {
+        "name": "mobile-rosters",
+        "value": "615px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Save corrections to the current game.",
+      "html": "<button type=\"button\" class=\"ds-button\">Save changes</button>",
+      "css": ".ds-button{font:650 1rem/1.3 Atkinson,Arial,sans-serif;letter-spacing:-.015em;white-space:nowrap;min-height:44px;padding:10px 17px;border-radius:7px;cursor:pointer;background:#18382f;color:#fffefa;border:1px solid transparent}\n.ds-button:hover:not(:disabled){background:hsl(163 36% 24%);border-color:transparent}\n.ds-button:focus-visible{outline:3px solid #3065bb;outline-offset:3px}\n.ds-button:active:not(:disabled){transform:translateY(1px)}\n.ds-button:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Offer a separate action alongside Save changes.",
+      "html": "<button type=\"button\" class=\"ds-button\">Export CSV</button>",
+      "css": ".ds-button{font:650 1rem/1.3 Atkinson,Arial,sans-serif;letter-spacing:-.015em;white-space:nowrap;min-height:44px;padding:10px 17px;border-radius:7px;cursor:pointer;background:#fffefa;color:#18382f;border:1px solid hsl(163 10% 73%)}\n.ds-button:hover:not(:disabled){background:#fbfaf5;border-color:hsl(163 9% 35%)}\n.ds-button:focus-visible{outline:3px solid #3065bb;outline-offset:3px}\n.ds-button:active:not(:disabled){transform:translateY(1px)}\n.ds-button:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Review field",
+      "kind": "input",
+      "refersTo": "review-input",
+      "description": "Edit a team name.",
+      "html": "<input class=\"ds-field\" aria-label=\"Team name\" value=\"Poolbeg Pilots\">",
+      "css": ".ds-field{font:460 .92rem/1.3 Atkinson,Arial,sans-serif;color:#18382f;background:#fffefa;min-height:39px;box-sizing:border-box;width:100%;padding:6px 8px;border:1px solid hsl(163 10% 85%);border-radius:7px}\n.ds-field:hover{border-color:hsl(163 9% 35%)}\n.ds-field:focus-visible,.ds-field:active{outline:2px solid #3065bb;outline-offset:-1px;border-color:transparent;background:#f8f8f2}"
+    },
+    {
+      "name": "Score view",
+      "kind": "custom",
+      "refersTo": "score-view",
+      "description": "Choose between quarter scores and cumulative scores.",
+      "html": "<div class=\"ds-switch\" role=\"group\" aria-label=\"Score view\"><label><input type=\"radio\" name=\"score\" checked><span>By quarter</span></label><label><input type=\"radio\" name=\"score\"><span>Cumulative</span></label></div>",
+      "css": ".ds-switch{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:hsl(163 17% 93%);font:640 .8rem/1.3 Atkinson,Arial,sans-serif}\n.ds-switch label{position:relative;cursor:pointer}\n.ds-switch input{position:absolute;width:1px;height:1px;opacity:0}\n.ds-switch span{display:block;white-space:nowrap;padding:6px 10px;border-radius:7px;color:hsl(163 9% 35%)}\n.ds-switch label:hover span,.ds-switch label:active span{color:#18382f}\n.ds-switch input:checked+span{background:#fffefa;color:#18382f;box-shadow:0 1px 4px hsl(163 38% 13% / .13)}\n.ds-switch input:focus-visible+span{outline:2px solid #3065bb;outline-offset:1px}"
+    },
+    {
+      "name": "Score warning",
+      "kind": "custom",
+      "refersTo": "score-warning",
+      "description": "Flag a discrepancy for review before saving.",
+      "html": "<div class=\"ds-warning\" role=\"status\">Check before saving.<br>Player points for Poolbeg Pilots total 59, but the final score is 61.</div>",
+      "css": ".ds-warning{font:650 .81rem/1.5 Atkinson,Arial,sans-serif;overflow-wrap:anywhere;padding:10px 12px;border-radius:9px;color:#99400b;background:hsl(13 72% 95%)}"
+    }
+  ],
+  "narrative": {
+    "overview": "Inkshot takes its name from the scorer’s pen and the shot that earned the points."
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "83d31117f5d2436870acd10c3017ff53fa47bdb5eb2d49acc53c0c6e41a332b4"
+  }
+}
