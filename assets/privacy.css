@@ -2,14 +2,14 @@
   display:grid;grid-template-columns:245px minmax(0,1fr);gap:48px;
   max-width:1060px;margin:42px auto;align-items:start;
 }
-.policy aside {position:sticky;top:30px;max-height:calc(100dvh - 60px);overflow:auto}
+.policy aside {position:sticky;top:30px;max-height:calc(100svh - 60px);overflow:auto;padding:6px;scroll-padding:6px}
 .policy summary {color:var(--ink);font-size:1rem;font-weight:700;margin-block:8px 14px}
 .policy aside a {display:block;text-decoration:none;padding:7px 0;color:var(--sub);font-size:.91rem}
 .policy aside a:hover {color:var(--accent-ink);text-decoration:underline}
-.policy article {padding:36px clamp(22px,4vw,52px);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow-wrap:anywhere}
+.policy article {padding:36px clamp(22px,4vw,52px);background:var(--paper);border-radius:var(--radius);overflow-wrap:anywhere}
 .policy .meta,.site-footer {color:var(--sub);font-size:.89rem}
 .policy h2 {margin:1.85em 0 .55em;font-size:1.25rem;scroll-margin-top:24px}
-.policy p,.policy li {margin-top:.6em;line-height:1.7}
+.policy p,.policy li {margin-top:.6em;line-height:1.7;hanging-punctuation:first last}
 .policy ul {padding-left:1.25rem}
 .site-footer {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1060px;margin:0 auto 42px}
 @media(max-width:880px) {

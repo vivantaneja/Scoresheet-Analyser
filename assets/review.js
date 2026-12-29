@@ -250,7 +250,7 @@ function refreshChecks() {
   const result = $('check-result');
   const overtimeNote = teams.some(t => overtime(t)) ? ` Includes overtime (${overtime('A')}–${overtime('B')}).` : '';
   result.classList.toggle('attention', !!issues.length);
-  const message = issues.length ? issues.join('\n') : teams.some(t => finalScore(t))
+  const message = issues.length ? 'Check before saving.\n' + issues.join('\n') : teams.some(t => finalScore(t))
       ? 'Period and player totals match the final score.' : 'Enter the quarter scores, final score and player points.';
   result.innerHTML = (issues.length ? warning : checkMark) + '<span>' + escapeText(message + overtimeNote) + '</span>';
   return issues;
@@ -360,9 +360,9 @@ function renderRoster(t) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></td></tr>`;
   });
   wrap.innerHTML = `<h2><span data-label="${t}">${escapeText(teamName(t))}</span> <small>${list.length}/12</small></h2>
-    <div class="roster-scroll"><table aria-label="Team ${t} roster" class="roster-table">
+    <table aria-label="Team ${t} roster" class="roster-table">
       <thead><tr><th>#</th><th>Player</th><th>BIPIN</th><th>Quarters</th><th>Fouls</th><th></th></tr></thead>
-      <tbody>${rows.join('')}</tbody></table></div>
+      <tbody>${rows.join('')}</tbody></table>
     <button type="button" class="btn add-player" id="add-team-${t.toLowerCase()}-player" ${list.length >= 12 ? 'disabled' : ''}>Add player</button>`;
   wrap.onchange = event => {
     const input = event.target;

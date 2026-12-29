@@ -96,10 +96,12 @@
     }
     drawBoard($('game'), display);
     $('game').querySelector('small').textContent=index === 5 ? 'Final' : 'End of Q'+index;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for(const score of $('game').querySelectorAll('[data-score]')) {
-        score.animate([{transform:'translateY(4px)',opacity:.55},{transform:'translateY(0)',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
-      }
+    if (!reduced.matches) {
+      // The label, scores and separator should move as one.
+      $('game').querySelector('.board-result').animate([
+        {transform:'translateY(4px)',opacity:.55},
+        {transform:'translateY(0)',opacity:1}
+      ], {duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
     }
   }
   for (const group of [buttons,bars]) group.forEach((button,i)=>{
@@ -136,16 +138,16 @@
     sheet.hidden = $('reveal').hidden = active;
     result.hidden = !active;
     syncWriting?.();
-    const target = active ? result : sheet;
+    const example = sheet.closest('.example');
     const focusTarget = active ? result : $('reveal');
     focusTarget.focus({preventScroll:true});
     if (!reduced.matches) {
-      target.animate([
-        {opacity:.45,transform:'translateY(8px) rotate(' + (active ? '-2' : '1') + 'deg)'},
-        {opacity:1,transform:getComputedStyle(target).transform}
+      example.animate([
+        {opacity:.45,transform:'translateY(8px)'},
+        {opacity:1,transform:'translateY(0)'}
       ], {duration:340,easing:'cubic-bezier(.16,1,.3,1)'});
     }
-    const area = target.closest('.court');
+    const area = example.closest('.court');
     const bounds = area.getBoundingClientRect();
     if (bounds.bottom > innerHeight || bounds.top < 0) {
       area.scrollIntoView({block:'nearest',behavior:reduced.matches ? 'instant' : 'smooth'});

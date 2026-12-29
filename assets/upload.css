@@ -21,10 +21,10 @@ legend {font-size:1.06rem;padding:0;letter-spacing:0;font-weight:720}
   background:var(--selection);border-color:var(--selected-border);
   box-shadow:inset 0 0 0 .5px var(--selected-border);
 }
-.layouts label:has(:focus-visible) {outline:3px solid var(--focus);outline-offset:3px}
+.layouts label:has(:focus-visible) {border-color:var(--focus)}
 .layouts input {
   appearance:none;width:18px;height:18px;border:1.5px solid var(--edge);border-radius:50%;
-  order:2;margin:0 0 0 auto;flex:none;background:var(--paper);cursor:pointer;outline:none;
+  order:2;margin:0 0 0 auto;flex:none;background:var(--paper);cursor:pointer;
 }
 .layouts input:checked {border:5.5px solid var(--selected-border)}
 .layouts label svg {width:24px;height:22px;flex:none}
@@ -49,7 +49,7 @@ legend {font-size:1.06rem;padding:0;letter-spacing:0;font-weight:720}
 #filename {display:block;width:100%;text-align:center;font-size:.88rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #turnstile-wrap {margin-top:16px}
 #upload-status {margin-top:12px;color:var(--sub);font-size:.88rem;overflow-wrap:anywhere}
-#upload-status.error {color:var(--danger)}
+#upload-status.error {color:var(--danger);font-weight:700}
 #upload-status:empty {display:none}
 [aria-busy=true] #submit {cursor:progress}
 [aria-busy=true] #submit svg {display:none}
@@ -64,19 +64,19 @@ legend {font-size:1.06rem;padding:0;letter-spacing:0;font-weight:720}
 
 #guide {
   color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;
-  width:min(710px,100% - 32px);padding:26px;max-height:90dvh;overscroll-behavior:contain;
+  width:min(710px,100% - 32px);padding:26px;max-height:90svh;overscroll-behavior:contain;
 }
 #guide::backdrop {background:rgb(9 11 18/.58)}
 #close {display:grid;place-items:center;width:44px;height:44px;background:none;border:none;border-radius:10px}
 #close:hover {background:var(--soft)}
-.guide-body {display:grid;grid-template-columns:1fr 1.2fr;gap:28px;margin-top:15px;align-items:center}
-.guide-body img {width:100%;display:block;border-radius:6px;border:1px solid var(--line)}
+.guide-body {display:grid;grid-template-columns:minmax(0,1fr) 1.2fr;gap:28px;margin-top:15px;align-items:center}
+.guide-body img {width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
 .guide-body h3 {font-size:1rem;letter-spacing:-.02em}
 .guide-body p {color:var(--sub);font-size:.9rem;line-height:1.5;margin:6px 0 16px}
 @media(max-width:615px) {
   .intro {margin-bottom:26px}
   .intro p {font-size:1rem}
-  .layouts {grid-template-columns:1.5fr 1fr;gap:8px;margin-top:10px}
+  .layouts {grid-template-columns:auto minmax(88px,1fr);gap:8px;margin-top:10px}
   .layouts label {padding:8px;gap:6px;font-size:.9rem;min-height:52px}
   .layouts label svg {width:21px}
   .layouts input {width:16px;height:16px}
@@ -88,12 +88,19 @@ legend {font-size:1.06rem;padding:0;letter-spacing:0;font-weight:720}
   .notice {font-size:.85rem;margin-top:13px}
   .upload-more>* {font-size:.88rem}
   #guide {padding:16px}
-  .guide-body {grid-template-columns:1fr;gap:18px}
+  .guide-body {grid-template-columns:minmax(0,1fr);gap:18px}
   .guide-body img {width:auto;max-width:100%;height:180px;margin:auto}
+}
+@media(max-width:360px) {
+  .layouts {grid-template-columns:1fr}
+  #choose strong {font-size:1.08rem}
+  #types {font-size:.8rem}
+  #ready {padding-inline:8px}
+  #use-example {padding-inline:10px}
 }
 @media(forced-colors:active) {.layouts input {appearance:auto}}
 
-.upload-page:has(#sample-entry:not([hidden])) {max-width:920px;padding-top:clamp(36px,7.5vh,90px)}
+.upload-page:has(#sample-entry:not([hidden])) {max-width:920px;padding-top:clamp(36px,7.5svh,90px)}
 #sample-entry {
   display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,100px);align-items:center;
 }
@@ -108,8 +115,8 @@ legend {font-size:1.06rem;padding:0;letter-spacing:0;font-weight:720}
 .sample-actions .btn {font-size:.97rem;padding-inline:14px}
 .sample-original {grid-row:1;grid-column:1;margin:0;min-width:0;text-align:center}
 .sample-original img {
-  display:block;max-width:100%;width:auto;height:auto;max-height:66vh;margin:auto;
-  transform:rotate(-2deg);box-shadow:0 3px 5px #172e2018,0 16px 42px #172e2021;
+  display:block;max-width:100%;width:auto;height:auto;max-height:66svh;margin:auto;
+  transform:rotate(-2deg);box-shadow:0 3px 5px hsl(163 38% 13% / .10),0 16px 42px hsl(163 38% 13% / .13);
 }
 .sample-original figcaption {margin-top:22px}
 .sample-original a {font-size:.9rem;color:var(--sub)}

@@ -152,9 +152,19 @@
     let entry=0, from=0, to=0, previousY=null, position=0, target=0, speed=0;
     let frame=0, lastFrame=null, settleTimer=0;
 
+    // If drawing cannot sustain 24 fps, leave a readable, static sheet.
+    // Ignore isolated stalls when switching tabs or loading the page.
+    const frameBudget = 1000 / 24;
+    let slowFrames = 0, staticSheet = false;
     function advance(now) {
       frame = 0;
-      const dt = lastFrame === null ? 0 : Math.min(32, now-lastFrame) * writingRate;
+      const elapsed = lastFrame === null ? 0 : now - lastFrame;
+      slowFrames = elapsed > frameBudget ? slowFrames + 1 : 0;
+      if (slowFrames >= 3) {
+        staticSheet = true;
+        return showComplete();
+      }
+      const dt = Math.min(32, elapsed) * writingRate;
       lastFrame = now;
       const delta = target - position;
       const gap = Math.abs(delta);
@@ -179,7 +189,7 @@
       if (!frame) frame = requestAnimationFrame(advance);
     }
     function follow() {
-      if (sheet.hidden || reduced.matches) return;
+      if (staticSheet || sheet.hidden || reduced.matches) return;
       const y = Math.max(0, scrollY);
       if (y === previousY) return;
       const backwards = previousY !== null && y < previousY;
@@ -211,7 +221,7 @@
       to = Math.min(limit, Math.max(from+120,top-Math.min(innerHeight*.31,190)));
     }
     function resize() {
-      if (sheet.hidden || reduced.matches) return;
+      if (staticSheet || sheet.hidden || reduced.matches) return;
       measure();
       if (to <= 0) return showComplete();
       // Mobile toolbars resize the viewport mid-gesture. Keep the last
@@ -228,7 +238,7 @@
     }
     function syncView() {
       showComplete();
-      if (!sheet.hidden && !reduced.matches) {
+      if (!staticSheet && !sheet.hidden && !reduced.matches) {
         measure();
         previousY = Math.max(0, scrollY);
       }

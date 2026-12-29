@@ -5,11 +5,11 @@
   font-display:swap;
 }
 .welcome .shell {max-width:1040px}
-.welcome .mast {padding-inline:12px 0;gap:18px}
+.welcome .mast {gap:18px}
 .welcome .mast .return {margin-left:auto}
 .welcome .mast .appearance {margin-left:0}
 .return,.try,.example-links>*,.end a,.switch-side {
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;
   min-height:44px;padding:0;background:none;border:0;text-decoration:none;
 }
 .return:hover,.try:hover,.example-links>*:hover,.end a:hover,.switch-side:hover {
@@ -24,7 +24,7 @@
   font-size:1.15rem;color:var(--sub);line-height:1.48;max-width:49ch;
   margin:20px auto 0;text-wrap:balance;
 }
-.actions {display:flex;justify-content:center;align-items:center;gap:26px;margin-top:25px}
+.actions {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 26px;margin-top:25px}
 .actions .primary {padding:13px 20px;gap:14px;min-height:48px}
 .try {gap:5px}
 .try svg {width:16px;height:16px}
@@ -35,19 +35,23 @@
 /* The print and digital views share one spot on the court. */
 .court {
   position:relative;isolation:isolate;display:grid;place-items:center;
-  background:#173b2b;min-height:390px;scroll-margin-block:20px;
+  background:hsl(163 44% 17%);min-height:390px;scroll-margin-block:20px;
 }
 .ground {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 .example {position:relative;isolation:isolate;width:min(100% - 40px,496px);padding-block:28px;display:grid;justify-items:center}
 .slip {
   position:relative;isolation:isolate;transform:rotate(-3.5deg);width:94%;
   padding:24px 27px 29px;background-color:#fffcf0;color:#263b35;
-  box-shadow:0 3px 4px #03150d38,0 17px 33px #0a1a1261;
+  box-shadow:0 3px 4px hsl(163 68% 5% / .22),0 17px 33px hsl(163 44% 7% / .38);
   font:400 .83rem/1.35 "Atkinson",sans-serif;
 }
 .slip::before {
   content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(92deg,#80671b0d,transparent 31%,#816b3020 49.7%,#fffdfa 50.3%,transparent 53%);
+  /* Ease into the paper crease and preserve the sharp fold at its peak. */
+  background:linear-gradient(92deg,
+    #816b300d,#816b300b 7%,#816b3006 16%,#816b3001 26%,#816b3000 31%,
+    #816b3004 36%,#816b3010 40%,#816b301c 45%,#816b3020 49.7%,
+    #fffdfa 50.3%,#fffdfadb 50.9%,#fffdfa80 51.6%,#fffdfa21 52.3%,#fffdfa00 53%);
 }
 .print-head,.competition,.stat-heading,.example-links,.legend {display:flex;align-items:center;gap:12px}
 .print-head,.stat-heading,.example-links {justify-content:space-between}
@@ -76,16 +80,16 @@
 .hand th .pen-script {max-width:100%;height:1.13em}
 .print-head #sheet-date {font:700 1.23rem/1 "Caveat",cursive;color:#234682}
 .print-head .pen-script {height:1.05em}
-.pen-ring {position:absolute;inset:1% -2%;width:104%;height:99%;color:#c04428;stroke-width:2.5;pointer-events:none}
+.pen-ring {position:absolute;inset:-4% -8%;width:116%;height:108%;color:#c04428;stroke-width:2.5;pointer-events:none}
 @media print {
   .slip path {visibility:visible!important;stroke-dasharray:none!important}
 }
 .switch-side::before {content:"";position:absolute;inset:0;z-index:1}
-.switch-side {margin-top:28px;color:#fffdf1;font-weight:700;text-shadow:0 1px 4px #102416}
-.court :focus-visible {outline-color:#ec962a}
+.switch-side {margin-top:28px;color:#fffdf1;font-weight:700;text-shadow:0 1px 4px hsl(163 38% 10%)}
+.switch-side:focus-visible {box-shadow:0 0 0 3px var(--paper)}
 .result {
   width:100%;padding:15px 24px 10px;border-radius:8px;
-  background:var(--paper);box-shadow:0 8px 20px #14241833;min-width:0;
+  background:var(--paper);box-shadow:0 8px 20px hsl(163 38% 10% / .24);min-width:0;
 }
 .result .board-grid {padding:6px 0 14px;border-bottom:1px solid var(--line)}
 .result .board-result {font-size:min(10cqw,2.65rem);margin-top:0}
@@ -94,7 +98,7 @@
 .stat-heading {margin:12px 0 8px}
 .stat-heading h3 {font-size:1rem;font-weight:540;letter-spacing:-.01em}
 .breakdown {min-height:141px}
-.example-links {margin-top:7px;border-top:1px solid var(--line);padding-top:5px}
+.example-links {margin-top:12px;flex-wrap:wrap;row-gap:0}
 .example-links>* {font-size:.94rem;gap:6px}
 .example-links a {font-weight:700}
 .example-links svg {width:16px;height:16px}
@@ -142,9 +146,9 @@
 .legend button {width:auto;padding-inline:12px;margin-left:auto}
 
 /* Practical information is kept below the working example. */
-.explainer {display:grid;grid-template-columns:2fr 3fr;gap:42px;padding:75px 28px 86px}
+.explainer {display:grid;grid-template-columns:2fr 3fr;gap:42px;padding-block:75px 86px}
 .explainer h2 {font-size:clamp(2rem,3.4vw,2.9rem);line-height:1.08}
-.explainer details {border-bottom:1px solid var(--line)}
+.explainer details+details {border-top:1px solid var(--line)}
 .explainer summary {
   display:flex;justify-content:space-between;gap:20px;align-items:center;
   font:550 1.24rem/1.3 var(--display);letter-spacing:-.018em;list-style:none;
@@ -160,14 +164,14 @@
 .explainer summary:hover {color:var(--accent-ink)}
 .explainer details:first-child {margin-top:-7px}
 .explainer p {font-size:1.045rem;line-height:1.55;margin:0 0 24px;text-wrap:pretty}
-.end {display:flex;align-items:center;gap:28px;border-top:1px solid var(--line);padding:20px 12px 32px}
+.end {display:flex;align-items:center;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);padding-block:20px 32px}
 .end a {font-size:.94rem}
 .end a:first-child {margin-right:auto;color:var(--sub)}
 @media(max-width:960px) {
   .court {min-height:354px}
   .example {padding-block:16px}
   .ground {object-position:45% center}
-  .explainer {padding:56px 10px;grid-template-columns:1fr 1.8fr}
+  .explainer {padding-block:56px;grid-template-columns:1fr 1.8fr}
 }
 @media(max-width:700px) {
   .welcome .mast {padding-inline:0;gap:10px}
@@ -176,7 +180,7 @@
   .opening {padding:43px 0 34px}
   .opening h1 {font-size:clamp(2rem,10.5vw,3.35rem);line-height:1.035}
   .opening p {font-size:1.02rem;max-width:40ch;margin-top:18px}
-  .actions {gap:16px;margin-top:19px}
+  .actions {gap:3px 16px;margin-top:19px}
   .actions a {font-size:.92rem}
   .actions .primary {padding:10px 13px;gap:7px}
   .court {min-height:345px}
@@ -185,14 +189,13 @@
   .slip {padding:18px 14px 22px;width:96%;transform:rotate(-3deg)}
   .print-head h2 {font-size:1rem}
   .print-head #sheet-date {max-width:40%}
-  .hand thead th {font-size:.68rem}
+  .hand thead th {font-size:.72rem;font-weight:600}
   .hand tbody,.competition #competition {font-size:clamp(1rem,5vw,1.42rem)}
   .competition {font-size:.75rem;gap:5px}
   .hand td,.hand tbody th {height:31px}
   .hand th:first-child {padding-left:3px;width:43%}
   .hand th,.hand td {padding:1px}
   .print-head #sheet-date {font-size:1rem}
-  .pen-ring {inset:2% -3%;width:106%;height:96%}
   .switch-side {margin-top:22px}
   .result {padding:12px 12px 6px}
   .result .board-name {font-size:.92rem}
@@ -202,14 +205,14 @@
   .lines,.lines tbody th {font-size:.82rem}
   .lines button,.lines thead {font-size:.74rem}
   .lines tbody th::before,.legend span::before {margin-right:4px;width:6px;height:6px}
-  .legend {font-size:.75rem;gap:8px}
+  .legend {min-width:0;font-size:.75rem;gap:8px}
   #chart>button {padding-inline:1px}
   .example-links>* {font-size:.85rem}
   .explainer {display:block;padding:47px 4px}
   .explainer h2 {margin-bottom:20px}
   .explainer summary {font-size:1.11rem}
   .explainer p {font-size:.99rem}
-  .end {padding-inline:0;gap:13px}
+  .end {gap:0 13px}
   .end a {font-size:.86rem}
 }
 @media(max-width:540px) {
@@ -230,6 +233,7 @@
 }
 @media(max-width:350px) {
   .welcome .return {font-size:.8rem}
+  .lines th:last-child {width:17%}
 }
 @media(min-width:961px) and (max-height:800px) {
   .opening {padding-block:30px}
