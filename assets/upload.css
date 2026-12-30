@@ -44,9 +44,11 @@ legend {font-size:1.06rem;padding:0;letter-spacing:0;font-weight:720}
 #types {margin-top:4px;color:var(--sub);font-size:.845rem}
 #types span {margin-inline:3px}
 #choose .btn {margin-top:20px;min-height:46px;padding-inline:24px}
+#ready .btn {min-height:44px;white-space:nowrap}
+#ready #remove {background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.2em}
 #ready {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;align-content:center;gap:12px;padding:16px}
 #preview {display:block;width:100%;height:205px;object-fit:contain}
-#filename {display:block;width:100%;text-align:center;font-size:.88rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#filename {display:block;min-width:0;width:100%;text-align:center;font-size:.88rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #turnstile-wrap {margin-top:16px}
 #upload-status {margin-top:12px;color:var(--sub);font-size:.88rem;overflow-wrap:anywhere}
 #upload-status.error {color:var(--danger);font-weight:700}

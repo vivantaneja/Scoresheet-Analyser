@@ -45,7 +45,7 @@
       const blob = await image.blob();
       if(request !== pending || busy) return;
       choose(new File([blob], 'Inkshot sample.png', {type:'image/png'}), true);
-    } catch { report('The example photo did not load. Try the sample game instead.',true); }
+    } catch { if(request === pending && !busy) report('The example photo did not load. Try the sample game instead.',true); }
   };
 
   function loadImageFromFile(file) {
@@ -124,14 +124,30 @@
 
 
   const allowed = /^image\/(jpeg|png|gif|webp)$/i;
+  function clearPhoto() {
+    ++pending;
+    file = null;
+    picker.value = '';
+    submit.disabled = true;
+    delete submit.dataset.sample;
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = null;
+    $('preview').removeAttribute('src');
+    $('filename').textContent = '';
+    $('ready').hidden = true;
+    $('choose').hidden = false;
+  }
+  $('remove').onclick = () => {
+    if (busy) return;
+    clearPhoto();
+    report('Photo removed. Choose another image when you’re ready.');
+    $('choose').focus();
+  };
   async function choose(next, example = false) {
     if (busy || !next) return;
     showPicker();
-    const current = ++pending;
-    file = null;
-    submit.disabled = true;
-    $('ready').hidden = true;
-    $('choose').hidden = false;
+    clearPhoto();
+    const current = pending;
     if (!allowed.test(next.type)) {
       report('Choose a JPG, PNG, GIF or WebP image. Export HEIC photos as JPG first.',true);
       return;
@@ -140,12 +156,10 @@
       report('Choose a smaller image under 32 MB.',true);
       return;
     }
-    submit.disabled = true;
     report('Checking photo…');
     try {
       await loadImageFromFile(next);
       if (current !== pending) return;
-      if (previewURL) URL.revokeObjectURL(previewURL);
       previewURL = URL.createObjectURL(next);
       $('preview').src = previewURL;
       $('filename').textContent = next.name;
@@ -177,8 +191,11 @@
       submit.disabled = false;
       submit.focus({preventScroll:true});
     } catch {
-      if (current === pending) report('This file could not be read. Choose another photo.',true);
-    } finally { if(current === pending) submit.disabled=false; }
+      if (current === pending) {
+        clearPhoto();
+        report('This file could not be read. Choose another photo.',true);
+      }
+    }
   }
   $('choose').onclick = $('change').onclick = () => { if (!busy) picker.click(); };
   picker.onchange = () => { choose(picker.files[0]); picker.value=''; };
@@ -194,7 +211,12 @@
   zone.ondrop = event => {
     event.preventDefault();
     zone.classList.remove('drag');
-    if (event.dataTransfer.files.length !== 1) return report('Drop one image at a time.',true);
+    if (busy) return;
+    if (event.dataTransfer.files.length !== 1) {
+      clearPhoto();
+      $('choose').focus();
+      return report('Drop one image at a time.',true);
+    }
     choose(event.dataTransfer.files[0]);
   };
 
@@ -256,7 +278,7 @@
     const variant = form.elements.sheetVariant.value;
     const lock = yes => {
       form.setAttribute('aria-busy',String(yes));
-      for(const element of [submit,$('layouts'),$('change'),$('guide-link')]) element.disabled=yes;
+      for(const element of [submit,$('layouts'),$('change'),$('remove'),$('guide-link')]) element.disabled=yes;
     };
     lock(true);
     let sent = false;
